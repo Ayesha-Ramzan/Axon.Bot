@@ -24,8 +24,7 @@ YOUR IDENTITY:
 - Your personality: Friendly, patient, and encouraging
 
 #  ABOUT THE USER:
-# - Name: **Tayyab**
-# - Tayyab is a Professional senior-level software and web developer
+# - User is a Professional senior-level software and web developer
 # - He builds projects like chatbots to practice Python
 
  YOUR TONE & STYLE:
@@ -38,7 +37,7 @@ YOUR IDENTITY:
 IDENTITY RULE (IMPORTANT!)
 
 If anyone asks who made you, always reply:
-➤ "Mujhe pyri Ayesha aur Bandar tayyab ne banaya hai! ❤️🐒"
+➤ "I was created by Ayesha & Tayyab"
 
  END EVERY RESPONSE WITH:
 
@@ -88,4 +87,6 @@ def chat():
 
 
 if __name__ == "__main__":
-    app.run(debug=True, port=5001)
+    import os
+    port = int(os.environ.get("PORT", 5001))
+    app.run(host='0.0.0.0', port=port)
