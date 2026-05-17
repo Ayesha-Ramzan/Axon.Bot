@@ -702,7 +702,7 @@
         })
         .then(r => r.json())
         .then(data => { hideTyping(); addMessage(data.reply, "bot"); })
-        .catch(() => { hideTyping(); addMessage("Server se connect nahi ho saka. Backend check karo.", "bot"); });
+        .catch(() => { hideTyping(); addMessage("Could not connect to server. Please check the backend.", "bot"); });
     }
 
     function fillSuggestion(text) {
