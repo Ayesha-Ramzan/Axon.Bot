@@ -43,6 +43,141 @@
             --font-display: 'DM Serif Display', serif;
         }
 
+        /* Dark Mode */
+        body.dark-mode {
+            --bg-outer: linear-gradient(135deg, #1a1714 0%, #2a2430 40%, #3a2a4a 100%);
+            --bg-main: #1e1a22;
+            --chat-bg: radial-gradient(at 0% 0%, rgba(100,70,160,0.15) 0%, transparent 50%),
+                       radial-gradient(at 100% 100%, rgba(100,70,160,0.1) 0%, transparent 50%),
+                       #1e1a22;
+            --sidebar-bg: #282430;
+            --border: #3a3442;
+            --border-light: #3a3442;
+            --text-primary: #f0ede9;
+            --text-secondary: #a09a94;
+            --text-muted: #706a64;
+            --nav-active-bg: #322e3a;
+            --card-bg: #282430;
+            --bubble-user-bg: #453478;
+            --bubble-user-text: #ffffff;
+            --bubble-bot-bg: #282430;
+            --bubble-bot-text: #f0ede9;
+            --badge-bg: #453478;
+            --badge-text: #ffffff;
+        }
+
+        /* Settings Modal */
+        .settings-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        .settings-modal-overlay.open {
+            display: flex;
+        }
+        .settings-modal {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            width: 90%;
+            max-width: 420px;
+            padding: 24px;
+            box-shadow: var(--shadow-md);
+            animation: modalIn 0.2s ease;
+        }
+        @keyframes modalIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .settings-modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        .settings-modal-title {
+            font-family: var(--font-display);
+            font-size: 22px;
+            color: var(--text-primary);
+        }
+        .settings-close-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius-sm);
+            background: var(--nav-active-bg);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+        }
+        .settings-close-btn:hover {
+            background: var(--border);
+        }
+        .settings-section {
+            margin-bottom: 18px;
+        }
+        .settings-section-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 10px;
+        }
+        .setting-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 14px;
+            background: var(--nav-active-bg);
+            border-radius: var(--radius-sm);
+            margin-bottom: 8px;
+        }
+        .setting-label {
+            font-size: 14px;
+            color: var(--text-primary);
+        }
+        .toggle-switch {
+            position: relative;
+            width: 48px;
+            height: 26px;
+        }
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            inset: 0;
+            background: var(--border);
+            transition: 0.2s;
+            border-radius: 26px;
+        }
+        .toggle-slider::before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 3px;
+            bottom: 3px;
+            background: white;
+            transition: 0.2s;
+            border-radius: 50%;
+        }
+        .toggle-switch input:checked + .toggle-slider {
+            background: var(--accent);
+        }
+        .toggle-switch input:checked + .toggle-slider::before {
+            transform: translateX(22px);
+        }
+
         html, body {
             height: 100%;
             width: 100%;
@@ -463,7 +598,7 @@
                 Notifications
                 <span class="nbadge">3</span>
             </div>
-            <div class="nav-item">
+            <div class="nav-item" onclick="openSettings()">
                 <span class="ni"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="2" stroke="currentColor" stroke-width="1.3"/><path d="M8 2v1.5M8 12.5V14M2 8h1.5M12.5 8H14" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></span>
                 Settings
             </div>
@@ -591,19 +726,41 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
             New
         </button>
-        <button class="mobile-nav-btn">
+        <button class="mobile-nav-btn" onclick="openSettings()">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
             Chats
         </button>
-        <button class="mobile-nav-btn">
+        <button class="mobile-nav-btn" onclick="openSettings()">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
             Profile
         </button>
-        <button class="mobile-nav-btn">
+        <button class="mobile-nav-btn" onclick="openSettings()">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
             Settings
         </button>
     </nav>
+
+    <!-- Settings Modal -->
+    <div class="settings-modal-overlay" id="settingsModal" onclick="closeSettingsOnOverlay(event)">
+        <div class="settings-modal" onclick="event.stopPropagation()">
+            <div class="settings-modal-header">
+                <div class="settings-modal-title">Settings</div>
+                <button class="settings-close-btn" onclick="closeSettings()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+            <div class="settings-section">
+                <div class="settings-section-title">Appearance</div>
+                <div class="setting-item">
+                    <div class="setting-label">Dark Mode</div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="darkModeToggle" onchange="toggleDarkMode()">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
 
 </div>
 
@@ -612,6 +769,34 @@
     setInterval(() => {
         fetch("https://axon-by-jarvis.onrender.com/").catch(() => {});
     }, 14 * 60 * 1000);
+
+    // Settings and Dark Mode functions
+    function openSettings() {
+        document.getElementById('settingsModal').classList.add('open');
+    }
+
+    function closeSettings() {
+        document.getElementById('settingsModal').classList.remove('open');
+    }
+
+    function closeSettingsOnOverlay(event) {
+        if (event.target.id === 'settingsModal') {
+            closeSettings();
+        }
+    }
+
+    function toggleDarkMode() {
+        const isDark = document.getElementById('darkModeToggle').checked;
+        document.body.classList.toggle('dark-mode', isDark);
+        localStorage.setItem('darkMode', isDark);
+    }
+
+    // Load saved dark mode preference on page load
+    document.addEventListener('DOMContentLoaded', () => {
+        const savedDarkMode = localStorage.getItem('darkMode') === 'true';
+        document.getElementById('darkModeToggle').checked = savedDarkMode;
+        document.body.classList.toggle('dark-mode', savedDarkMode);
+    });
 
     const chatBox  = document.getElementById("chat-box");
     const inputEl  = document.getElementById("user-input");

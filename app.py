@@ -1,14 +1,19 @@
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 from openai import OpenAI
+from dotenv import load_dotenv
+import os
+
+# Load environment variables
+load_dotenv()
 
 app = Flask(__name__)
 CORS (app)
 
 #  Create api key
 client = OpenAI(
-    api_key= "sk-92xd8eMYxxiHh1RWaKjJtD9USnbBB3st7bmRRCli8lAWPtL9fViJmVTHMT7KcREG",
-    base_url= "https://opencode.ai/zen/v1/"
+    api_key=os.getenv("OPENAI_API_KEY"),
+    base_url=os.getenv("OPENAI_BASE_URL", "https://opencode.ai/zen/v1/")
 )
 
 # Chat history stored in memory
