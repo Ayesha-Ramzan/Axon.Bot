@@ -11,8 +11,12 @@ app = Flask(__name__)
 client = OpenAI(
     api_key=os.getenv("GEMINI_API_KEY") or "missing",
     base_url="https://generativelanguage.googleapis.com/v1beta/openai/",
+    timeout=20,     # give up on a stuck model well before Vercel's 60s limit
+    max_retries=0,  # we switch models instead of retrying the same one
 )
-MODEL = os.getenv("GEMINI_MODEL", "gemini-flash-latest")  # handles text and images
+# Both handle text and images. The second is used if the first is busy or slow.
+MODEL = os.getenv("GEMINI_MODEL", "gemini-flash-lite-latest")
+FALLBACK_MODEL = "gemini-flash-latest"
 
 SYSTEM_PROMPT = """You are a helpful coding assistant named **Axon**.
 
@@ -98,12 +102,20 @@ def chat():
     messages = [{"role": "system", "content": SYSTEM_PROMPT}, *history, {"role": "user", "content": content}]
 
     def stream():
-        try:
-            for chunk in client.chat.completions.create(model=MODEL, messages=messages, stream=True):
-                if chunk.choices and chunk.choices[0].delta.content:
-                    yield chunk.choices[0].delta.content
-        except Exception as e:
-            yield f"\n\n⚠️ Error: {e}"
+        for model in (MODEL, FALLBACK_MODEL):
+            sent = False
+            try:
+                for chunk in client.chat.completions.create(model=model, messages=messages, stream=True):
+                    if chunk.choices and chunk.choices[0].delta.content:
+                        sent = True
+                        yield chunk.choices[0].delta.content
+                if sent:
+                    return
+            except Exception as e:
+                app.logger.warning("%s failed: %s", model, e)
+                if sent:  # don't restart a half-written reply
+                    break
+        yield "\n\n⚠️ Axon is busy right now, please try again."
 
     return Response(stream(), mimetype="text/plain; charset=utf-8",
                     headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})

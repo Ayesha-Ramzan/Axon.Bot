@@ -22,7 +22,7 @@ An AI chat assistant that answers questions, explains code, understands images a
 |---|---|
 | Frontend | HTML, CSS, JavaScript |
 | Backend | Python, Flask (Vercel serverless function) |
-| Chat and vision | Google Gemini (`gemini-flash-latest`) |
+| Chat and vision | Google Gemini (`gemini-flash-lite-latest`, backup `gemini-flash-latest`) |
 | Image generation | Pollinations |
 
 ## Run locally
