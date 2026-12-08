@@ -729,9 +729,6 @@
                         <button class="in-btn" title="Attach image" onclick="document.getElementById('imgInput').click()">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
                         </button>
-                        <button class="in-btn" title="Generate image" id="genBtn" onclick="toggleImageMode()">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
-                        </button>
                         <button class="in-btn" title="Emoji" id="emojiBtn" onclick="toggleEmoji(event)">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M8 13s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
                         </button>
@@ -874,11 +871,8 @@
 </div>
 
 <script>
-    const API = "https://axon-by-jarvis.onrender.com";
-    // Keep Render backend alive
-    setInterval(() => {
-        fetch(API + "/").catch(() => {});
-    }, 14 * 60 * 1000);
+    const API = "/api";
+    let history = [];   // sent with each request (server keeps no state)
 
     // Settings and Dark Mode functions
     function openSettings() {
@@ -956,10 +950,12 @@
 
         chatBox.appendChild(row);
         chatBox.scrollTop = chatBox.scrollHeight;
+        const msgEl = row.querySelector('.message');
 
         const preview = chatList.querySelector(".chat-item.active .chat-item-preview");
         if (!text && images.length) text = "📷 Image";
         if (preview) preview.textContent = text.slice(0, 36) + (text.length > 36 ? "…" : "");
+        return msgEl;
     }
 
     function showTyping() {
@@ -998,20 +994,40 @@
 
         const images = [];
         for (const im of imgs) images.push(im.data || await shrinkImage(await fetch(im.url).then(r => r.blob())));
-        const genMode = imageMode && !images.length;
-        if (imageMode) toggleImageMode();
 
-        fetch(API + (genMode ? "/generate" : "/chat"), {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(genMode ? { prompt: message } : { message, images })
-        })
-        .then(r => r.json())
-        .then(data => {
+        try {
+            const res = await fetch(API + "/chat", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ message, images, history })
+            });
+            const userTurn = (message || "") + (images.length ? ` [sent ${images.length} image(s)]` : "");
+
+            if ((res.headers.get("content-type") || "").includes("application/json")) {
+                const data = await res.json();
+                hideTyping();
+                const reply = data.reply || ("⚠️ " + (data.error || "No reply"));
+                addMessage(reply, "bot", data.image ? [{ url: data.image, download: true }] : []);
+                if (res.ok) history.push({ role: "user", content: userTurn }, { role: "assistant", content: data.image ? "[generated an image]" : reply });
+                return;
+            }
+
+            // Streamed text reply: show words as they arrive
+            const reader = res.body.getReader(), dec = new TextDecoder();
+            let full = "", el = null;
+            while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+                full += dec.decode(value, { stream: true });
+                if (!el) { hideTyping(); el = addMessage(full, "bot"); }
+                else { el.innerHTML = marked.parse(full); chatBox.scrollTop = chatBox.scrollHeight; }
+            }
+            if (!el) { hideTyping(); addMessage(full || "No reply", "bot"); }
+            history.push({ role: "user", content: userTurn }, { role: "assistant", content: full });
+        } catch (e) {
             hideTyping();
-            addMessage(data.reply || data.error || "No reply", "bot", data.image ? [{ url: data.image, download: true }] : []);
-        })
-        .catch(() => { hideTyping(); addMessage("Could not connect to server. Please check the backend.", "bot"); });
+            addMessage("Could not connect to server. Please try again.", "bot");
+        }
     }
 
     function fillSuggestion(text) {
@@ -1021,6 +1037,7 @@
     }
 
     function newChat() {
+        history = [];
         chatBox.innerHTML = '';
         firstMessage = true;
 
@@ -1184,13 +1201,6 @@
             };
             img.src = URL.createObjectURL(file);
         });
-    }
-    let imageMode = false;
-    function toggleImageMode() {
-        imageMode = !imageMode;
-        document.getElementById('genBtn').classList.toggle('on', imageMode);
-        inputEl.placeholder = imageMode ? 'Describe the image to generate…' : 'Message Axon…';
-        inputEl.focus();
     }
     function clearAttachments() { pendingImages = []; renderAttachments(); }
     function viewImage(src) {

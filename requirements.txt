@@ -1,5 +1,2 @@
 flask
-flask-cors
 openai
-gunicorn
-python-dotenv
