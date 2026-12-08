@@ -565,7 +565,7 @@
         .attach-thumb { position:relative; width:56px; height:56px; border-radius:10px; overflow:hidden; border:1px solid var(--border); }
         .attach-thumb img { width:100%; height:100%; object-fit:cover; }
         .attach-thumb button { position:absolute; top:2px; right:2px; width:18px; height:18px; border:none; border-radius:50%; background:rgba(0,0,0,.6); color:#fff; font-size:11px; cursor:pointer; line-height:18px; padding:0; }
-        .emoji-picker { display:none; position:absolute; bottom:calc(100% + 8px); right:0; width:300px; max-height:240px; overflow-y:auto; background:var(--card-bg); border:1px solid var(--border); border-radius:var(--radius-md); box-shadow:var(--shadow-md); padding:8px; grid-template-columns:repeat(8,1fr); gap:2px; z-index:50; }
+        .emoji-picker { display:none; position:fixed; z-index:2500; width:300px; max-height:240px; overflow-y:auto; background:var(--card-bg); border:1px solid var(--border); border-radius:var(--radius-md); box-shadow:var(--shadow-md); padding:8px; grid-template-columns:repeat(8,1fr); gap:2px; z-index:50; }
         .emoji-picker.open { display:grid; }
         .emoji-picker span { font-size:20px; text-align:center; cursor:pointer; border-radius:8px; padding:4px 0; }
         .emoji-picker span:hover { background:var(--nav-active-bg); }
@@ -722,7 +722,6 @@
         <div class="input-section">
             <div class="input-wrap">
                 <div class="attach-preview" id="attachPreview"></div>
-                <div class="emoji-picker" id="emojiPicker" onclick="event.stopPropagation()"></div>
                 <input type="file" id="imgInput" accept="image/*" multiple hidden onchange="handleImages(this.files)">
                 <div class="input-row">
                     <textarea id="user-input" placeholder="Message Axon…" rows="1"></textarea>
@@ -870,6 +869,7 @@
     </div>
 
     <div class="ax-toast" id="axToast"></div>
+    <div class="emoji-picker" id="emojiPicker" onclick="event.stopPropagation()"></div>
 
 </div>
 
@@ -1206,6 +1206,11 @@
         const p = document.getElementById('emojiPicker');
         if (!p.children.length) p.innerHTML = EMOJIS.map(x => `<span>${x}</span>`).join('');
         p.classList.toggle('open');
+        if (p.classList.contains('open')) {
+            const r = document.getElementById('emojiBtn').getBoundingClientRect();
+            p.style.bottom = (window.innerHeight - r.top + 8) + 'px';
+            p.style.right = Math.max(8, window.innerWidth - r.right) + 'px';
+        }
     }
     function closeEmoji() { document.getElementById('emojiPicker').classList.remove('open'); }
     document.getElementById('emojiPicker').addEventListener('click', e => {
