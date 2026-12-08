@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Axon | powered by Jarvis</title>
+    <title>Axon | AI Assistant</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
@@ -435,7 +435,7 @@
         .suggestion-pill:hover { background: var(--nav-active-bg); transform: translateY(-2px); box-shadow: var(--shadow-md); }
 
         .input-section { padding: 12px 18% 20px; background: var(--sidebar-bg); border-top: 1px solid var(--border); flex-shrink: 0; }
-        .input-wrap {
+        .input-wrap { position: relative;
             background: var(--card-bg); border: 1.5px solid var(--border); border-radius: var(--radius-lg);
             box-shadow: var(--shadow-soft); transition: border-color .2s, box-shadow .2s; overflow: hidden;
         }
@@ -558,6 +558,44 @@
             .message { font-size: 13px; padding: 9px 11px; }
             .welcome-title { font-size: 20px; }
         }
+    
+        /* ── Added: attach, emoji, profile, misc ── */
+        .attach-preview { display:none; gap:8px; flex-wrap:wrap; padding:8px 8px 0; }
+        .attach-preview.show { display:flex; }
+        .attach-thumb { position:relative; width:56px; height:56px; border-radius:10px; overflow:hidden; border:1px solid var(--border); }
+        .attach-thumb img { width:100%; height:100%; object-fit:cover; }
+        .attach-thumb button { position:absolute; top:2px; right:2px; width:18px; height:18px; border:none; border-radius:50%; background:rgba(0,0,0,.6); color:#fff; font-size:11px; cursor:pointer; line-height:18px; padding:0; }
+        .emoji-picker { display:none; position:absolute; bottom:calc(100% + 8px); right:0; width:300px; max-height:240px; overflow-y:auto; background:var(--card-bg); border:1px solid var(--border); border-radius:var(--radius-md); box-shadow:var(--shadow-md); padding:8px; grid-template-columns:repeat(8,1fr); gap:2px; z-index:50; }
+        .emoji-picker.open { display:grid; }
+        .emoji-picker span { font-size:20px; text-align:center; cursor:pointer; border-radius:8px; padding:4px 0; }
+        .emoji-picker span:hover { background:var(--nav-active-bg); }
+        .msg-images { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px; }
+        .msg-images img { max-width:180px; max-height:180px; border-radius:10px; cursor:zoom-in; }
+        .user-avatar, .profile-avatar { background-size:cover; background-position:center; }
+        .profile-top { display:flex; align-items:center; gap:14px; margin-bottom:16px; }
+        .profile-avatar { width:64px; height:64px; border-radius:50%; background-color:var(--accent); color:#fff; display:flex; align-items:center; justify-content:center; font-size:24px; font-weight:600; cursor:pointer; }
+        .ax-field { display:flex; flex-direction:column; gap:5px; font-size:12px; color:var(--text-secondary); margin-bottom:12px; }
+        .ax-field input, .ax-field textarea, .ax-select { font-family:var(--font-main); font-size:13.5px; padding:9px 11px; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--bg-main); color:var(--text-primary); outline:none; resize:vertical; }
+        .ax-field input:focus, .ax-field textarea:focus { border-color:var(--accent); }
+        .ax-btn { font-family:var(--font-main); font-size:13px; padding:8px 14px; border-radius:var(--radius-sm); border:1px solid var(--border); background:var(--card-bg); color:var(--text-primary); cursor:pointer; }
+        .ax-btn:hover { background:var(--nav-active-bg); }
+        .ax-primary { width:100%; background:var(--accent); color:#fff; border:none; padding:11px; }
+        .ax-primary:hover { background:var(--accent); opacity:.9; }
+        .ax-danger { color:#c0392b; }
+        .profile-meta { font-size:12.5px; color:var(--text-secondary); margin:4px 0 14px; }
+        .plan-list { list-style:none; display:flex; flex-direction:column; gap:10px; margin:6px 0 18px; font-size:14px; color:var(--text-primary); }
+        .settings-modal { max-height:90vh; overflow-y:auto; }
+        .ax-toast { position:fixed; bottom:80px; left:50%; transform:translateX(-50%) translateY(20px); background:var(--badge-bg); color:var(--badge-text); padding:10px 18px; border-radius:20px; font-size:13px; opacity:0; pointer-events:none; transition:.25s; z-index:2000; }
+        .ax-toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+        .img-viewer { position:fixed; inset:0; background:rgba(0,0,0,.8); display:flex; align-items:center; justify-content:center; z-index:3000; cursor:zoom-out; }
+        .img-viewer img { max-width:92vw; max-height:92vh; border-radius:12px; }
+        body.font-small .message { font-size:12.5px; }
+        body.font-large .message { font-size:16px; }
+        body.no-sugg .suggestions { display:none; }
+        @media (max-width: 768px) {
+            .sidebar.mobile-open { display:flex; position:fixed; top:0; left:0; bottom:60px; width:260px; z-index:998; box-shadow:var(--shadow-md); }
+            .emoji-picker { width:min(300px, 90vw); }
+        }
     </style>
 </head>
 <body>
@@ -575,7 +613,7 @@
             </div>
             <div>
                 <div class="logo-name">Axon</div>
-                <div class="logo-sub">powered by Jarvis</div>
+                <div class="logo-sub">AI Assistant</div>
             </div>
         </div>
 
@@ -585,18 +623,13 @@
         </button>
 
         <div class="nav-section">
-            <div class="nav-item active">
+            <div class="nav-item active" onclick="goHome()">
                 <span class="ni"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v2H2V3ZM2 6h12v7a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6Z" stroke="currentColor" stroke-width="1.3"/></svg></span>
                 Home
             </div>
-            <div class="nav-item">
+            <div class="nav-item" onclick="openProfile()">
                 <span class="ni"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="6" r="3" stroke="currentColor" stroke-width="1.3"/><path d="M3 14c0-2.8 2.2-5 5-5s5 2.2 5 5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></span>
                 Profile
-            </div>
-            <div class="nav-item">
-                <span class="ni"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 2a5 5 0 0 0-5 5c0 1 .4 2.5.4 2.5L2 13h5.5a.5.5 0 1 0 1 0H14l-1.4-3.5S13 8 13 7a5 5 0 0 0-5-5Z" stroke="currentColor" stroke-width="1.3"/></svg></span>
-                Notifications
-                <span class="nbadge">3</span>
             </div>
             <div class="nav-item" onclick="openSettings()">
                 <span class="ni"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="2" stroke="currentColor" stroke-width="1.3"/><path d="M8 2v1.5M8 12.5V14M2 8h1.5M12.5 8H14" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></span>
@@ -618,14 +651,14 @@
         </div>
 
         <div class="sidebar-footer">
-            <div class="user-card">
-                <div class="user-avatar">U</div>
+            <div class="user-card" onclick="openProfile()" style="cursor:pointer">
+                <div class="user-avatar" id="sideAvatar">U</div>
                 <div>
-                    <div class="user-name">User</div>
+                    <div class="user-name" id="sideName">User</div>
                     <div class="user-plan">Free Plan</div>
                 </div>
             </div>
-            <button class="upgrade-btn">
+            <button class="upgrade-btn" onclick="openModal('upgradeModal')">
                 <svg viewBox="0 0 13 13" fill="none"><path d="M6.5 2L8 6h4L9 8.5l1 4-3.5-2.5L3 12.5l1-4L1 6h4L6.5 2Z" fill="#fff"/></svg>
                 Upgrade Now
             </button>
@@ -645,21 +678,9 @@
                     </svg>
                 </div>
                 <div>
-                    <div class="bot-name">Axon · Jarvis</div>
+                    <div class="bot-name">Axon</div>
                     <div class="bot-status"><span class="status-dot"></span> Online</div>
                 </div>
-            </div>
-            <div class="toolbar-right">
-                <button class="tb-btn">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
-                </button>
-                <button class="tb-btn">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                </button>
-                <div class="tb-divider"></div>
-                <button class="tb-btn">
-                    <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
-                </button>
             </div>
         </div>
 
@@ -696,13 +717,16 @@
 
         <div class="input-section">
             <div class="input-wrap">
+                <div class="attach-preview" id="attachPreview"></div>
+                <div class="emoji-picker" id="emojiPicker" onclick="event.stopPropagation()"></div>
+                <input type="file" id="imgInput" accept="image/*" multiple hidden onchange="handleImages(this.files)">
                 <div class="input-row">
                     <textarea id="user-input" placeholder="Message Axon…" rows="1"></textarea>
                     <div class="input-actions">
-                        <button class="in-btn" title="Attach">
+                        <button class="in-btn" title="Attach image" onclick="document.getElementById('imgInput').click()">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
                         </button>
-                        <button class="in-btn" title="Emoji">
+                        <button class="in-btn" title="Emoji" id="emojiBtn" onclick="toggleEmoji(event)">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M8 13s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
                         </button>
                         <button class="send-btn" id="send-btn" onclick="sendMessage()">
@@ -726,11 +750,11 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
             New
         </button>
-        <button class="mobile-nav-btn" onclick="openSettings()">
+        <button class="mobile-nav-btn" onclick="toggleSidebar()">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
             Chats
         </button>
-        <button class="mobile-nav-btn" onclick="openSettings()">
+        <button class="mobile-nav-btn" onclick="openProfile()">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
             Profile
         </button>
@@ -758,9 +782,87 @@
                         <span class="toggle-slider"></span>
                     </label>
                 </div>
+                <div class="setting-item">
+                    <div class="setting-label">Font Size</div>
+                    <select class="ax-select" id="fontSizeSel" onchange="setFontSize(this.value)">
+                        <option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option>
+                    </select>
+                </div>
+            </div>
+            <div class="settings-section">
+                <div class="settings-section-title">Chat</div>
+                <div class="setting-item">
+                    <div class="setting-label">Press Enter to send</div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="enterSendToggle" onchange="saveSetting('enterSend', this.checked)">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="setting-item">
+                    <div class="setting-label">Show suggestions</div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="suggToggle" onchange="saveSetting('suggestions', this.checked); applySettings()">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="setting-item">
+                    <div class="setting-label">Clear current conversation</div>
+                    <button class="ax-btn ax-danger" onclick="newChat(); closeSettings()">Clear</button>
+                </div>
+            </div>
+            <div class="settings-section">
+                <div class="settings-section-title">Data</div>
+                <div class="setting-item">
+                    <div class="setting-label">Reset all settings &amp; profile</div>
+                    <button class="ax-btn ax-danger" onclick="resetAll()">Reset</button>
+                </div>
             </div>
         </div>
     </div>
+
+    <!-- Profile Modal -->
+    <div class="settings-modal-overlay" id="profileModal" onclick="if(event.target===this)closeModal('profileModal')">
+        <div class="settings-modal">
+            <div class="settings-modal-header">
+                <div class="settings-modal-title">Profile</div>
+                <button class="settings-close-btn" onclick="closeModal('profileModal')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+            <div class="profile-top">
+                <div class="profile-avatar" id="profAvatar" onclick="document.getElementById('avatarInput').click()" title="Change photo">U</div>
+                <input type="file" id="avatarInput" accept="image/*" hidden onchange="setAvatar(this.files[0])">
+                <button class="ax-btn" onclick="document.getElementById('avatarInput').click()">Change photo</button>
+            </div>
+            <label class="ax-field">Full name<input id="pfName" placeholder="Your name"></label>
+            <label class="ax-field">Username<input id="pfUser" placeholder="@username"></label>
+            <label class="ax-field">Email<input id="pfEmail" type="email" placeholder="you@example.com"></label>
+            <label class="ax-field">Bio<textarea id="pfBio" rows="3" placeholder="Tell Axon a little about yourself"></textarea></label>
+            <label class="ax-field">Skill level
+                <select class="ax-select" id="pfLevel"><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select>
+            </label>
+            <div class="profile-meta">Plan: <b>Free</b> · Messages sent: <b id="pfCount">0</b></div>
+            <button class="ax-btn ax-primary" onclick="saveProfile()">Save profile</button>
+        </div>
+    </div>
+
+    <!-- Upgrade Modal -->
+    <div class="settings-modal-overlay" id="upgradeModal" onclick="if(event.target===this)closeModal('upgradeModal')">
+        <div class="settings-modal">
+            <div class="settings-modal-header">
+                <div class="settings-modal-title">Upgrade to Pro</div>
+                <button class="settings-close-btn" onclick="closeModal('upgradeModal')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+            <ul class="plan-list">
+                <li>⚡ Faster responses</li><li>🖼️ Image understanding</li><li>💾 Saved chat history</li><li>🎯 Priority support</li>
+            </ul>
+            <button class="ax-btn ax-primary" onclick="toast('Pro plan is coming soon!'); closeModal('upgradeModal')">Notify me</button>
+        </div>
+    </div>
+
+    <div class="ax-toast" id="axToast"></div>
 
 </div>
 
@@ -818,7 +920,7 @@
         <path d="M7.5 3.8L8.5 6.6L11.2 7.5L8.5 8.4L7.5 11.2L6.5 8.4L3.8 7.5L6.5 6.6Z" fill="#fff"/>
     </svg>`;
 
-    function addMessage(text, sender) {
+    function addMessage(text, sender, images = []) {
         if (firstMessage) {
             const w = document.getElementById("welcome-state");
             if (w) w.remove();
@@ -831,7 +933,8 @@
         const avatarHtml = sender === "bot" ? `<div class="row-avatar">${botAvatarSVG}</div>` : '';
         const checkHtml  = sender === "user"
             ? `<span class="msg-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></span>` : '';
-        const content    = sender === 'bot' ? marked.parse(text) : esc(text);
+        const imgsHtml   = images.length ? `<div class="msg-images">${images.map(i => `<img src="${i.url}" alt="" onclick="viewImage(this.src)">`).join('')}</div>` : '';
+        const content    = imgsHtml + (sender === 'bot' ? marked.parse(text) : esc(text));
 
         row.innerHTML = `
             ${avatarHtml}
@@ -847,6 +950,7 @@
         chatBox.scrollTop = chatBox.scrollHeight;
 
         const preview = chatList.querySelector(".chat-item.active .chat-item-preview");
+        if (!text && images.length) text = "📷 Image";
         if (preview) preview.textContent = text.slice(0, 36) + (text.length > 36 ? "…" : "");
     }
 
@@ -871,10 +975,18 @@
     }
 
     function sendMessage() {
-        const message = inputEl.value.trim();
-        if (!message) return;
+        let message = inputEl.value.trim();
+        const imgs = pendingImages.slice();
+        if (!message && !imgs.length) return;
 
-        addMessage(message, "user");
+        addMessage(message, "user", imgs);
+        bumpCount();
+        clearAttachments();
+        closeEmoji();
+        if (imgs.length) {
+            const names = imgs.map(i => i.name).join(", ");
+            message = (message ? message + "\n\n" : "") + `[User attached ${imgs.length} image(s): ${names}]`;
+        }
         inputEl.value = "";
         inputEl.style.height = "auto";
         sendBtn.classList.remove("active");
@@ -949,12 +1061,133 @@
     inputEl.addEventListener("input", () => {
         inputEl.style.height = "auto";
         inputEl.style.height = Math.min(inputEl.scrollHeight, 120) + "px";
-        sendBtn.classList.toggle("active", inputEl.value.trim().length > 0);
+        sendBtn.classList.toggle("active", inputEl.value.trim().length > 0 || pendingImages.length > 0);
     });
 
     inputEl.addEventListener("keydown", e => {
-        if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+        if (e.key === "Enter" && !e.shiftKey && getSetting('enterSend', true)) { e.preventDefault(); sendMessage(); }
     });
+
+    // ── Generic modals & toast ──
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function toast(msg) {
+        const t = document.getElementById('axToast');
+        t.textContent = msg; t.classList.add('show');
+        clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+    function goHome() {
+        document.querySelector('.sidebar').classList.remove('mobile-open');
+        inputEl.focus();
+    }
+    function toggleSidebar() { document.querySelector('.sidebar').classList.toggle('mobile-open'); }
+
+    // ── Settings ──
+    function getSetting(k, def) { const v = localStorage.getItem('ax_' + k); return v === null ? def : JSON.parse(v); }
+    function saveSetting(k, v) { localStorage.setItem('ax_' + k, JSON.stringify(v)); }
+    function setFontSize(v) { saveSetting('fontSize', v); applySettings(); }
+    function applySettings() {
+        document.body.classList.remove('font-small', 'font-large');
+        const fs = getSetting('fontSize', 'medium');
+        if (fs !== 'medium') document.body.classList.add('font-' + fs);
+        document.body.classList.toggle('no-sugg', !getSetting('suggestions', true));
+        document.getElementById('fontSizeSel').value = fs;
+        document.getElementById('enterSendToggle').checked = getSetting('enterSend', true);
+        document.getElementById('suggToggle').checked = getSetting('suggestions', true);
+    }
+    function resetAll() {
+        Object.keys(localStorage).filter(k => k.startsWith('ax_') || k === 'darkMode').forEach(k => localStorage.removeItem(k));
+        document.getElementById('darkModeToggle').checked = false;
+        document.body.classList.remove('dark-mode');
+        applySettings(); loadProfile(); toast('Everything reset');
+    }
+
+    // ── Profile ──
+    function getProfile() { return getSetting('profile', { name: '', user: '', email: '', bio: '', level: 'Beginner', avatar: '', count: 0 }); }
+    function paintAvatar(el, p) {
+        if (p.avatar) { el.style.backgroundImage = `url(${p.avatar})`; el.textContent = ''; }
+        else { el.style.backgroundImage = ''; el.textContent = (p.name || 'U').trim().charAt(0).toUpperCase(); }
+    }
+    function loadProfile() {
+        const p = getProfile();
+        document.getElementById('sideName').textContent = p.name || 'User';
+        paintAvatar(document.getElementById('sideAvatar'), p);
+        paintAvatar(document.getElementById('profAvatar'), p);
+        pfName.value = p.name; pfUser.value = p.user; pfEmail.value = p.email; pfBio.value = p.bio; pfLevel.value = p.level;
+        pfCount.textContent = p.count || 0;
+    }
+    function openProfile() { loadProfile(); openModal('profileModal'); }
+    function saveProfile() {
+        const p = getProfile();
+        Object.assign(p, { name: pfName.value.trim(), user: pfUser.value.trim(), email: pfEmail.value.trim(), bio: pfBio.value.trim(), level: pfLevel.value });
+        saveSetting('profile', p); loadProfile(); closeModal('profileModal'); toast('Profile saved');
+    }
+    function setAvatar(file) {
+        if (!file) return;
+        const img = new Image(), r = new FileReader();
+        r.onload = e => { img.src = e.target.result; };
+        img.onload = () => {   // shrink so it fits in localStorage
+            const c = document.createElement('canvas'), sz = 160; c.width = c.height = sz;
+            const m = Math.min(img.width, img.height);
+            c.getContext('2d').drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, sz, sz);
+            const p = getProfile(); p.avatar = c.toDataURL('image/jpeg', 0.85); saveSetting('profile', p); loadProfile();
+        };
+        r.readAsDataURL(file);
+    }
+    function bumpCount() { const p = getProfile(); p.count = (p.count || 0) + 1; saveSetting('profile', p); }
+
+    // ── Image attachments ──
+    let pendingImages = [];
+    function handleImages(files) {
+        [...files].forEach(f => {
+            if (!f.type.startsWith('image/')) return;
+            pendingImages.push({ name: f.name, url: URL.createObjectURL(f) });
+        });
+        document.getElementById('imgInput').value = '';
+        renderAttachments();
+        sendBtn.classList.add('active');
+    }
+    function renderAttachments() {
+        const box = document.getElementById('attachPreview');
+        box.innerHTML = pendingImages.map((im, i) =>
+            `<div class="attach-thumb"><img src="${im.url}" alt=""><button onclick="removeAttachment(${i})">✕</button></div>`).join('');
+        box.classList.toggle('show', pendingImages.length > 0);
+    }
+    function removeAttachment(i) {
+        pendingImages.splice(i, 1); renderAttachments();
+        sendBtn.classList.toggle('active', pendingImages.length > 0 || inputEl.value.trim().length > 0);
+    }
+    function clearAttachments() { pendingImages = []; renderAttachments(); }
+    function viewImage(src) {
+        const v = document.createElement('div'); v.className = 'img-viewer';
+        v.innerHTML = `<img src="${src}" alt="">`; v.onclick = () => v.remove();
+        document.body.appendChild(v);
+    }
+
+    // ── Emoji picker ──
+    const EMOJIS = "😀 😃 😄 😁 😆 😅 😂 🤣 😊 😇 🙂 😉 😍 🥰 😘 😋 😛 😜 🤪 😎 🤓 🧐 🤔 🤨 😐 😶 🙄 😏 😴 😌 😔 😢 😭 😤 😠 😡 🤯 😳 🥺 😱 😨 🤗 🤭 🤫 😬 🥳 🤩 😇 👍 👎 👌 ✌️ 🤞 👏 🙌 🙏 💪 👋 🤝 ✍️ 👀 🧠 ❤️ 🧡 💛 💚 💙 💜 🖤 💔 💯 🔥 ✨ ⭐ 🌟 ⚡ 💡 🎉 🎊 🎯 🚀 💻 🖥️ ⌨️ 🐍 🐛 🔧 ⚙️ 📌 📎 📝 📚 📖 ✅ ❌ ⚠️ ❓ ❗ 💬 💭 ☕ 🍕 🎵 🌈 ☀️ 🌙".split(' ');
+    function toggleEmoji(e) {
+        e.stopPropagation();
+        const p = document.getElementById('emojiPicker');
+        if (!p.children.length) p.innerHTML = EMOJIS.map(x => `<span>${x}</span>`).join('');
+        p.classList.toggle('open');
+    }
+    function closeEmoji() { document.getElementById('emojiPicker').classList.remove('open'); }
+    document.getElementById('emojiPicker').addEventListener('click', e => {
+        if (e.target.tagName !== 'SPAN') return;
+        const s = inputEl.selectionStart ?? inputEl.value.length, en = inputEl.selectionEnd ?? s;
+        inputEl.value = inputEl.value.slice(0, s) + e.target.textContent + inputEl.value.slice(en);
+        const pos = s + e.target.textContent.length;
+        inputEl.focus(); inputEl.setSelectionRange(pos, pos);
+        inputEl.dispatchEvent(new Event('input'));
+    });
+    document.addEventListener('click', closeEmoji);
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') { closeEmoji(); document.querySelectorAll('.settings-modal-overlay.open').forEach(m => m.classList.remove('open')); }
+    });
+
+    applySettings();
+    loadProfile();
 </script>
 </body>
 </html>
