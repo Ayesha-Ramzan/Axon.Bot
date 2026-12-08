@@ -2,7 +2,7 @@
 
 An AI chat assistant that answers questions, explains code, understands images and generates images.
 
-**Live:** https://axon-by-jarvis-bot.vercel.app
+**Live:** https://axon-bot-ai.vercel.app
 
 ![Axon screenshot](docs/screenshot.png)
 
