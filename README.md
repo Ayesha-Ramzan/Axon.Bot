@@ -43,6 +43,4 @@ Then open http://localhost:3000.
 
 Get a free key at https://aistudio.google.com/apikey.
 
-## Authors
 
-Ayesha & Tayyab
