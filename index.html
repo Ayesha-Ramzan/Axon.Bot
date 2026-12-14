@@ -1,1246 +1,531 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Axon | AI Assistant</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+        <title>Axon | AI Assistant</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=DM+Serif+Display:ital@0;1&display=swap"
+            rel="stylesheet"
+        />
+        <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
 
-    <style>
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        <link rel="stylesheet" href="style.css" />
+    </head>
+    <body>
+        <div class="app">
+            <!-- ══ SIDEBAR (desktop) ══ -->
+            <aside class="sidebar">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <svg viewBox="0 0 15 15" fill="none">
+                            <circle cx="7.5" cy="7.5" r="6" stroke="#fff" stroke-width="1.3" />
+                            <path
+                                d="M7.5 3.8L8.5 6.6L11.2 7.5L8.5 8.4L7.5 11.2L6.5 8.4L3.8 7.5L6.5 6.6Z"
+                                fill="#fff"
+                            />
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="logo-name">Axon</div>
+                        <div class="logo-sub">AI Assistant</div>
+                    </div>
+                </div>
 
-        :root {
-            --sidebar-w: 230px;
-            --bg-outer: linear-gradient(135deg, #d8cfc9 0%, #c9b5a8 40%, #e8a98a 100%);
-            --bg-main: #f5f3f1;
-            --chat-bg: radial-gradient(at 0% 0%, rgba(69,52,120,0.12) 0%, transparent 50%),
-                       radial-gradient(at 100% 100%, rgba(69,52,120,0.08) 0%, transparent 50%),
-                       #f5f3f1;
-            --sidebar-bg: #ffffff;
-            --border: #eae6e0;
-            --border-light: #f0ede9;
-            --text-primary: #1a1714;
-            --text-secondary: #7a746f;
-            --text-muted: #b0a89f;
-            --nav-active-bg: #f0ede9;
-            --card-bg: #ffffff;
-            --accent: #453478;
-            --bubble-user-bg: #1a1714;
-            --bubble-user-text: #ffffff;
-            --bubble-bot-bg: #ffffff;
-            --bubble-bot-text: #1a1714;
-            --badge-bg: #1a1714;
-            --badge-text: #ffffff;
-            --radius-sm: 10px;
-            --radius-md: 16px;
-            --radius-lg: 22px;
-            --shadow-soft: 0 2px 16px rgba(0,0,0,0.06);
-            --shadow-md: 0 4px 28px rgba(0,0,0,0.10);
-            --font-main: 'DM Sans', sans-serif;
-            --font-display: 'DM Serif Display', serif;
-        }
+                <button class="new-chat-btn" onclick="newChat()">
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.2"
+                        stroke-linecap="round"
+                    >
+                        <path d="M12 5v14M5 12h14" />
+                    </svg>
+                    New Conversation
+                </button>
 
-        /* Dark Mode */
-        body.dark-mode {
-            --bg-outer: linear-gradient(135deg, #1a1714 0%, #2a2430 40%, #3a2a4a 100%);
-            --bg-main: #1e1a22;
-            --chat-bg: radial-gradient(at 0% 0%, rgba(100,70,160,0.15) 0%, transparent 50%),
-                       radial-gradient(at 100% 100%, rgba(100,70,160,0.1) 0%, transparent 50%),
-                       #1e1a22;
-            --sidebar-bg: #282430;
-            --border: #3a3442;
-            --border-light: #3a3442;
-            --text-primary: #f0ede9;
-            --text-secondary: #a09a94;
-            --text-muted: #706a64;
-            --nav-active-bg: #322e3a;
-            --card-bg: #282430;
-            --bubble-user-bg: #453478;
-            --bubble-user-text: #ffffff;
-            --bubble-bot-bg: #282430;
-            --bubble-bot-text: #f0ede9;
-            --badge-bg: #453478;
-            --badge-text: #ffffff;
-        }
+                <div class="nav-section">
+                    <div class="nav-item active" onclick="goHome()">
+                        <span class="ni"
+                            ><svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                                <path
+                                    d="M2 3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v2H2V3ZM2 6h12v7a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6Z"
+                                    stroke="currentColor"
+                                    stroke-width="1.3"
+                                /></svg
+                        ></span>
+                        Home
+                    </div>
+                    <div class="nav-item" onclick="openProfile()">
+                        <span class="ni"
+                            ><svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                                <circle cx="8" cy="6" r="3" stroke="currentColor" stroke-width="1.3" />
+                                <path
+                                    d="M3 14c0-2.8 2.2-5 5-5s5 2.2 5 5"
+                                    stroke="currentColor"
+                                    stroke-width="1.3"
+                                    stroke-linecap="round"
+                                /></svg
+                        ></span>
+                        Profile
+                    </div>
+                    <div class="nav-item" onclick="openSettings()">
+                        <span class="ni"
+                            ><svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                                <circle cx="8" cy="8" r="2" stroke="currentColor" stroke-width="1.3" />
+                                <path
+                                    d="M8 2v1.5M8 12.5V14M2 8h1.5M12.5 8H14"
+                                    stroke="currentColor"
+                                    stroke-width="1.3"
+                                    stroke-linecap="round"
+                                /></svg
+                        ></span>
+                        Settings
+                    </div>
+                </div>
 
-        /* Settings Modal */
-        .settings-modal-overlay {
-            position: fixed;
-            inset: 0;
-            background: rgba(0,0,0,0.5);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            z-index: 1000;
-        }
-        .settings-modal-overlay.open {
-            display: flex;
-        }
-        .settings-modal {
-            background: var(--card-bg);
-            border-radius: var(--radius-lg);
-            width: 90%;
-            max-width: 420px;
-            padding: 24px;
-            box-shadow: var(--shadow-md);
-            animation: modalIn 0.2s ease;
-        }
-        @keyframes modalIn {
-            from { opacity: 0; transform: scale(0.95); }
-            to { opacity: 1; transform: scale(1); }
-        }
-        .settings-modal-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 20px;
-        }
-        .settings-modal-title {
-            font-family: var(--font-display);
-            font-size: 22px;
-            color: var(--text-primary);
-        }
-        .settings-close-btn {
-            width: 36px;
-            height: 36px;
-            border-radius: var(--radius-sm);
-            background: var(--nav-active-bg);
-            border: none;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--text-secondary);
-        }
-        .settings-close-btn:hover {
-            background: var(--border);
-        }
-        .settings-section {
-            margin-bottom: 18px;
-        }
-        .settings-section-title {
-            font-size: 12px;
-            font-weight: 600;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            margin-bottom: 10px;
-        }
-        .setting-item {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 12px 14px;
-            background: var(--nav-active-bg);
-            border-radius: var(--radius-sm);
-            margin-bottom: 8px;
-        }
-        .setting-label {
-            font-size: 14px;
-            color: var(--text-primary);
-        }
-        .toggle-switch {
-            position: relative;
-            width: 48px;
-            height: 26px;
-        }
-        .toggle-switch input {
-            opacity: 0;
-            width: 0;
-            height: 0;
-        }
-        .toggle-slider {
-            position: absolute;
-            cursor: pointer;
-            inset: 0;
-            background: var(--border);
-            transition: 0.2s;
-            border-radius: 26px;
-        }
-        .toggle-slider::before {
-            position: absolute;
-            content: "";
-            height: 20px;
-            width: 20px;
-            left: 3px;
-            bottom: 3px;
-            background: white;
-            transition: 0.2s;
-            border-radius: 50%;
-        }
-        .toggle-switch input:checked + .toggle-slider {
-            background: var(--accent);
-        }
-        .toggle-switch input:checked + .toggle-slider::before {
-            transform: translateX(22px);
-        }
+                <div class="sidebar-section-label">Recent</div>
+                <div class="chat-list" id="chat-list"></div>
 
-        html, body {
-            height: 100%;
-            width: 100%;
-            font-family: var(--font-main);
-            background: var(--bg-outer);
-            overflow: hidden;
-        }
+                <div class="sidebar-footer">
+                    <div class="user-card" onclick="openProfile()" style="cursor: pointer">
+                        <div class="user-avatar" id="sideAvatar">U</div>
+                        <div>
+                            <div class="user-name" id="sideName">User</div>
+                            <div class="user-plan">Free Plan</div>
+                        </div>
+                    </div>
+                    <button class="upgrade-btn" onclick="openModal('upgradeModal')">
+                        <svg viewBox="0 0 13 13" fill="none">
+                            <path d="M6.5 2L8 6h4L9 8.5l1 4-3.5-2.5L3 12.5l1-4L1 6h4L6.5 2Z" fill="#fff" />
+                        </svg>
+                        Upgrade Now
+                    </button>
+                </div>
+            </aside>
 
-        .app {
-            display: flex;
-            width: 100vw;
-            height: 100vh;
-            height: 100dvh;
-            background: var(--bg-main);
-            animation: appIn 0.5s cubic-bezier(.22,1,.36,1) both;
-        }
-        @keyframes appIn {
-            from { opacity:0; transform:translateY(12px) scale(0.98); }
-            to   { opacity:1; transform:translateY(0) scale(1); }
-        }
+            <!-- ══ MAIN CHAT ══ -->
+            <main class="main">
+                <div class="toolbar">
+                    <div class="toolbar-left">
+                        <div class="bot-avatar-wrap">
+                            <div class="bot-pulse"></div>
+                            <svg viewBox="0 0 15 15" fill="none">
+                                <circle cx="7.5" cy="7.5" r="6" stroke="#fff" stroke-width="1.3" />
+                                <path
+                                    d="M7.5 3.8L8.5 6.6L11.2 7.5L8.5 8.4L7.5 11.2L6.5 8.4L3.8 7.5L6.5 6.6Z"
+                                    fill="#fff"
+                                />
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="bot-name">Axon</div>
+                            <div class="bot-status"><span class="status-dot"></span> Online</div>
+                        </div>
+                    </div>
+                </div>
 
-        /* ══ SIDEBAR ══ */
-        .sidebar {
-            width: var(--sidebar-w);
-            flex-shrink: 0;
-            background: var(--sidebar-bg);
-            border-right: 1px solid var(--border);
-            display: flex;
-            flex-direction: column;
-            padding: 22px 14px 18px;
-            overflow: hidden;
-        }
+                <div id="chat-box"></div>
 
-        .logo {
-            display: flex; align-items: center; gap: 9px;
-            padding: 0 6px 20px;
-            border-bottom: 1px solid var(--border-light);
-            margin-bottom: 6px;
-        }
-        .logo-icon {
-            width: 28px; height: 28px; border-radius: 9px;
-            background: var(--accent);
-            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-        }
-        .logo-icon svg { width: 15px; height: 15px; }
-        .logo-name { font-family: var(--font-display); font-size: 18px; color: var(--text-primary); letter-spacing: 0.04em; }
-        .logo-sub { font-size: 10.5px; color: var(--text-muted); margin-top: 1px; }
+                <div class="input-section">
+                    <div class="input-wrap">
+                        <div class="attach-preview" id="attachPreview"></div>
+                        <input
+                            type="file"
+                            id="imgInput"
+                            accept="image/*"
+                            multiple
+                            hidden
+                            onchange="handleImages(this.files)"
+                        />
+                        <div class="input-row">
+                            <textarea id="user-input" placeholder="Message Axon…" rows="1"></textarea>
+                            <div class="input-actions">
+                                <button
+                                    class="in-btn"
+                                    title="Attach image"
+                                    onclick="document.getElementById('imgInput').click()"
+                                >
+                                    <svg
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="2"
+                                        stroke-linecap="round"
+                                    >
+                                        <path
+                                            d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"
+                                        />
+                                    </svg>
+                                </button>
+                                <button
+                                    class="in-btn"
+                                    title="Emoji"
+                                    id="emojiBtn"
+                                    onclick="toggleEmoji(event)"
+                                >
+                                    <svg
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="2"
+                                        stroke-linecap="round"
+                                    >
+                                        <circle cx="12" cy="12" r="10" />
+                                        <path d="M8 13s1.5 2 4 2 4-2 4-2" />
+                                        <line x1="9" y1="9" x2="9.01" y2="9" />
+                                        <line x1="15" y1="9" x2="15.01" y2="9" />
+                                    </svg>
+                                </button>
+                                <button class="send-btn" id="send-btn" onclick="sendMessage()">
+                                    <svg
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="white"
+                                        stroke-width="2.4"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                    >
+                                        <line x1="12" y1="19" x2="12" y2="5" />
+                                        <polyline points="5 12 12 5 19 12" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="input-footer">
+                            Press <kbd>Enter</kbd> to send &nbsp;·&nbsp; <kbd>Shift</kbd> +
+                            <kbd>Enter</kbd> for new line
+                        </div>
+                    </div>
+                </div>
+            </main>
 
-        .nav-section { display: flex; flex-direction: column; gap: 2px; }
+            <!-- ══ MOBILE BOTTOM NAV ══ -->
+            <nav class="mobile-nav">
+                <button class="mobile-nav-btn active" onclick="newChat()">
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                    >
+                        <path d="M12 5v14M5 12h14" />
+                    </svg>
+                    New
+                </button>
+                <button class="mobile-nav-btn" onclick="toggleSidebar()">
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                    >
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                    </svg>
+                    Chats
+                </button>
+                <button class="mobile-nav-btn" onclick="openProfile()">
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                    >
+                        <circle cx="12" cy="8" r="4" />
+                        <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
+                    </svg>
+                    Profile
+                </button>
+                <button class="mobile-nav-btn" onclick="openSettings()">
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                    >
+                        <circle cx="12" cy="12" r="3" />
+                        <path
+                            d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"
+                        />
+                    </svg>
+                    Settings
+                </button>
+            </nav>
 
-        .nav-item {
-            display: flex; align-items: center; gap: 10px;
-            padding: 8px 10px; border-radius: var(--radius-sm);
-            cursor: pointer; font-size: 13.5px; font-weight: 400;
-            color: var(--text-secondary); transition: background .14s, color .14s;
-            user-select: none;
-        }
-        .nav-item:hover { background: var(--nav-active-bg); color: var(--text-primary); }
-        .nav-item.active { background: var(--nav-active-bg); color: var(--text-primary); font-weight: 500; }
-        .nav-item .ni { width: 17px; height: 17px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; opacity: .65; }
-        .nav-item.active .ni { opacity: 1; }
-        .nav-item .nbadge {
-            margin-left: auto;
-            background: var(--badge-bg); color: var(--badge-text);
-            font-size: 10px; font-weight: 600; border-radius: 20px;
-            padding: 1px 7px; min-width: 20px; text-align: center;
-        }
+            <!-- Settings Modal -->
+            <div class="settings-modal-overlay" id="settingsModal" onclick="closeSettingsOnOverlay(event)">
+                <div class="settings-modal" onclick="event.stopPropagation()">
+                    <div class="settings-modal-header">
+                        <div class="settings-modal-title">Settings</div>
+                        <button class="settings-close-btn" onclick="closeSettings()">
+                            <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                            >
+                                <line x1="18" y1="6" x2="6" y2="18" />
+                                <line x1="6" y1="6" x2="18" y2="18" />
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="settings-section">
+                        <div class="settings-section-title">Appearance</div>
+                        <div class="setting-item">
+                            <div class="setting-label">Dark Mode</div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="darkModeToggle" onchange="toggleDarkMode()" />
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="setting-item">
+                            <div class="setting-label">Font Size</div>
+                            <select class="ax-select" id="fontSizeSel" onchange="setFontSize(this.value)">
+                                <option value="small">Small</option>
+                                <option value="medium">Medium</option>
+                                <option value="large">Large</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="settings-section">
+                        <div class="settings-section-title">Chat</div>
+                        <div class="setting-item">
+                            <div class="setting-label">Press Enter to send</div>
+                            <label class="toggle-switch">
+                                <input
+                                    type="checkbox"
+                                    id="enterSendToggle"
+                                    onchange="saveSetting('enterSend', this.checked)"
+                                />
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="setting-item">
+                            <div class="setting-label">Show suggestions</div>
+                            <label class="toggle-switch">
+                                <input
+                                    type="checkbox"
+                                    id="suggToggle"
+                                    onchange="
+                                        saveSetting('suggestions', this.checked);
+                                        applySettings();
+                                    "
+                                />
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="setting-item">
+                            <div class="setting-label">Clear current conversation</div>
+                            <button
+                                class="ax-btn ax-danger"
+                                onclick="
+                                    newChat();
+                                    closeSettings();
+                                "
+                            >
+                                Clear
+                            </button>
+                        </div>
+                    </div>
+                    <div class="settings-section">
+                        <div class="settings-section-title">Data</div>
+                        <div class="setting-item">
+                            <div class="setting-label">Reset all settings &amp; profile</div>
+                            <button class="ax-btn ax-danger" onclick="resetAll()">Reset</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
 
-        .new-chat-btn {
-            display: flex; align-items: center; gap: 8px;
-            padding: 9px 12px; margin: 10px 0;
-            border: 1.5px solid var(--border); border-radius: var(--radius-sm);
-            background: transparent; cursor: pointer;
-            font-family: var(--font-main); font-size: 13px; font-weight: 500;
-            color: var(--text-primary);
-            transition: background .14s, transform .12s, box-shadow .14s;
-        }
-        .new-chat-btn:hover { background: var(--nav-active-bg); box-shadow: var(--shadow-soft); }
-        .new-chat-btn:active { transform: scale(0.97); }
-        .new-chat-btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+            <!-- Profile Modal -->
+            <div
+                class="settings-modal-overlay"
+                id="profileModal"
+                onclick="if (event.target === this) closeModal('profileModal');"
+            >
+                <div class="settings-modal">
+                    <div class="settings-modal-header">
+                        <div class="settings-modal-title">Profile</div>
+                        <button class="settings-close-btn" onclick="closeModal('profileModal')">
+                            <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                            >
+                                <line x1="18" y1="6" x2="6" y2="18" />
+                                <line x1="6" y1="6" x2="18" y2="18" />
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="profile-top">
+                        <div
+                            class="profile-avatar"
+                            id="profAvatar"
+                            onclick="document.getElementById('avatarInput').click()"
+                            title="Change photo"
+                        >
+                            U
+                        </div>
+                        <input
+                            type="file"
+                            id="avatarInput"
+                            accept="image/*"
+                            hidden
+                            onchange="setAvatar(this.files[0])"
+                        />
+                        <button class="ax-btn" onclick="document.getElementById('avatarInput').click()">
+                            Change photo
+                        </button>
+                    </div>
+                    <label class="ax-field">Full name<input id="pfName" placeholder="Your name" /></label>
+                    <label class="ax-field">Username<input id="pfUser" placeholder="@username" /></label>
+                    <label class="ax-field"
+                        >Email<input id="pfEmail" type="email" placeholder="you@example.com"
+                    /></label>
+                    <label class="ax-field"
+                        >Bio<textarea
+                            id="pfBio"
+                            rows="3"
+                            placeholder="Tell Axon a little about yourself"
+                        ></textarea>
+                    </label>
+                    <label class="ax-field"
+                        >Skill level
+                        <select class="ax-select" id="pfLevel">
+                            <option>Beginner</option>
+                            <option>Intermediate</option>
+                            <option>Advanced</option>
+                        </select>
+                    </label>
+                    <div class="profile-meta">Plan: <b>Free</b> · Messages sent: <b id="pfCount">0</b></div>
+                    <button class="ax-btn ax-primary" onclick="saveProfile()">Save profile</button>
+                </div>
+            </div>
 
-        .sidebar-section-label {
-            font-size: 10.5px; font-weight: 600; letter-spacing: 0.08em;
-            text-transform: uppercase; color: var(--text-muted); padding: 10px 8px 5px;
-        }
-        .chat-list { flex: 1; overflow-y: auto; padding: 2px 0; }
-        .chat-list::-webkit-scrollbar { width: 3px; }
-        .chat-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+            <!-- Upgrade Modal -->
+            <div
+                class="settings-modal-overlay"
+                id="upgradeModal"
+                onclick="if (event.target === this) closeModal('upgradeModal');"
+            >
+                <div class="settings-modal">
+                    <div class="settings-modal-header">
+                        <div class="settings-modal-title">Upgrade to Pro</div>
+                        <button class="settings-close-btn" onclick="closeModal('upgradeModal')">
+                            <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                            >
+                                <line x1="18" y1="6" x2="6" y2="18" />
+                                <line x1="6" y1="6" x2="18" y2="18" />
+                            </svg>
+                        </button>
+                    </div>
+                    <ul class="plan-list">
+                        <li>⚡ Faster responses</li>
+                        <li>🖼️ Image understanding</li>
+                        <li>💾 Saved chat history</li>
+                        <li>🎯 Priority support</li>
+                    </ul>
+                    <button
+                        class="ax-btn ax-primary"
+                        onclick="
+                            toast('Pro plan is coming soon!');
+                            closeModal('upgradeModal');
+                        "
+                    >
+                        Notify me
+                    </button>
+                </div>
+            </div>
 
-        .chat-item {
-            display: flex; align-items: center; gap: 9px;
-            padding: 9px 10px; border-radius: var(--radius-sm);
-            cursor: pointer; transition: background .13s; margin-bottom: 1px;
-        }
-        .chat-item:hover { background: var(--nav-active-bg); }
-        .chat-item.active { background: var(--nav-active-bg); }
-        .chat-item-icon {
-            width: 27px; height: 27px; border-radius: 8px;
-            background: var(--border-light);
-            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-        }
-        .chat-item-icon svg { width: 13px; height: 13px; color: var(--text-muted); }
-        .chat-item.active .chat-item-icon { background: var(--accent); }
-        .chat-item.active .chat-item-icon svg { color: #fff; }
-        .chat-item-info { flex: 1; min-width: 0; }
-        .chat-item-title { font-size: 13px; font-weight: 500; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .chat-item-preview { font-size: 11px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+            <div class="ax-toast" id="axToast"></div>
+            <div class="emoji-picker" id="emojiPicker" onclick="event.stopPropagation()"></div>
+        </div>
 
-        .sidebar-footer { padding-top: 14px; border-top: 1px solid var(--border); margin-top: auto; }
-        .user-card {
-            display: flex; align-items: center; gap: 9px;
-            padding: 9px 10px; border-radius: var(--radius-md);
-            background: linear-gradient(120deg, #e8ddd5, #d4c7bb);
-            cursor: pointer; transition: opacity .15s;
-        }
-        .user-card:hover { opacity: .85; }
-        .user-avatar {
-            width: 32px; height: 32px; border-radius: 50%;
-            background: linear-gradient(135deg, #e8a98a, #c97a5a);
-            display: flex; align-items: center; justify-content: center;
-            font-size: 13px; font-weight: 600; color: #fff; flex-shrink: 0;
-        }
-        .user-name { font-size: 12.5px; font-weight: 600; color: var(--text-primary); }
-        .user-plan { font-size: 11px; color: var(--text-secondary); }
-        .upgrade-btn {
-            width: 100%; margin-top: 8px;
-            display: flex; align-items: center; justify-content: center; gap: 6px;
-            padding: 9px; border-radius: var(--radius-sm);
-            background: var(--accent); color: #fff;
-            border: none; font-family: var(--font-main);
-            font-size: 12.5px; font-weight: 600; cursor: pointer;
-            transition: opacity .15s, transform .14s;
-        }
-        .upgrade-btn:hover { opacity: .85; transform: translateY(-1px); }
-        .upgrade-btn svg { width: 12px; height: 12px; }
-
-        /* ══ MAIN CHAT ══ */
-        .main {
-            flex: 1; display: flex; flex-direction: column;
-            overflow: hidden; background: var(--bg-main);
-            background-image: var(--chat-bg); min-width: 0;
-        }
-
-        .toolbar {
-            height: 56px; padding: 0 28px;
-            display: flex; align-items: center; justify-content: space-between;
-            background: var(--sidebar-bg); border-bottom: 1px solid var(--border); flex-shrink: 0;
-        }
-        .toolbar-left { display: flex; align-items: center; gap: 12px; }
-        .bot-avatar-wrap {
-            width: 36px; height: 36px; border-radius: 50%;
-            background: var(--accent);
-            display: flex; align-items: center; justify-content: center; position: relative;
-        }
-        .bot-avatar-wrap svg { width: 18px; height: 18px; }
-        .bot-pulse { position: absolute; inset: -3px; border-radius: 50%; border: 2px solid #453478; animation: pulse 2.8s ease-in-out infinite; }
-        @keyframes pulse { 0%,100%{transform:scale(1);opacity:.5} 50%{transform:scale(1.15);opacity:0} }
-        .bot-name { font-size: 14.5px; font-weight: 600; color: var(--text-primary); }
-        .bot-status { font-size: 11.5px; color: #5a9e6f; font-weight: 500; display: flex; align-items: center; gap: 4px; }
-        .status-dot { width: 6px; height: 6px; border-radius: 50%; background: #5a9e6f; animation: blink 2s ease-in-out infinite; }
-        @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
-
-        .toolbar-right { display: flex; align-items: center; gap: 3px; }
-        .tb-btn {
-            width: 34px; height: 34px; border-radius: 9px;
-            background: transparent; border: none; cursor: pointer;
-            display: flex; align-items: center; justify-content: center;
-            color: var(--text-muted); transition: background .13s, color .13s;
-        }
-        .tb-btn:hover { background: var(--nav-active-bg); color: var(--text-primary); }
-        .tb-btn svg { width: 15px; height: 15px; }
-        .tb-divider { width: 1px; height: 18px; background: var(--border); margin: 0 3px; }
-
-        #chat-box {
-            flex: 1; overflow-y: auto;
-            padding: 32px 18% 20px;
-            display: flex; flex-direction: column; gap: 2px;
-            scroll-behavior: smooth;
-        }
-        #chat-box::-webkit-scrollbar { width: 4px; }
-        #chat-box::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
-
-        .message-row {
-            display: flex; gap: 9px; max-width: 74%;
-            animation: msgIn .28s cubic-bezier(.34,1.4,.64,1);
-        }
-        @keyframes msgIn { from{opacity:0;transform:translateY(10px) scale(.96)} to{opacity:1;transform:translateY(0) scale(1)} }
-        .message-row.user { align-self: flex-end; flex-direction: row-reverse; }
-        .message-row.bot  { align-self: flex-start; }
-        .message-row.user+.message-row.user, .message-row.bot+.message-row.bot { margin-top: 2px; }
-        .message-row.user+.message-row.bot,  .message-row.bot+.message-row.user  { margin-top: 18px; }
-
-        .row-avatar {
-            width: 28px; height: 28px; border-radius: 50%;
-            background: var(--accent);
-            display: flex; align-items: center; justify-content: center;
-            flex-shrink: 0; margin-top: 2px;
-        }
-        .row-avatar svg { width: 14px; height: 14px; }
-
-        .msg-col { display: flex; flex-direction: column; gap: 3px; }
-        .message-row.user .msg-col { align-items: flex-end; }
-        .message-row.bot  .msg-col { align-items: flex-start; }
-
-        .message { padding: 11px 15px; font-size: 14px; line-height: 1.6; word-break: break-word; max-width: 100%; }
-        .message-row.user .message {
-            background: var(--bubble-user-bg); color: var(--bubble-user-text);
-            border-radius: 18px 18px 4px 18px; box-shadow: 0 2px 10px rgba(0,0,0,0.18);
-        }
-        .message-row.bot .message {
-            background: var(--bubble-bot-bg); color: var(--bubble-bot-text);
-            border-radius: 18px 18px 18px 4px; border: 1px solid var(--border); box-shadow: var(--shadow-soft);
-        }
-        .message-row.bot .message p { margin: 0 0 8px; }
-        .message-row.bot .message p:last-child { margin-bottom: 0; }
-        .message-row.bot .message strong { font-weight: 600; }
-        .message-row.bot .message ul, .message-row.bot .message ol { padding-left: 18px; margin: 6px 0; }
-        .message-row.bot .message li { margin-bottom: 3px; }
-        .message-row.bot .message code { background: var(--border-light); padding: 2px 6px; border-radius: 5px; font-size: 13px; font-family: monospace; }
-        .message-row.bot .message pre { background: var(--border-light); padding: 12px 14px; border-radius: var(--radius-sm); overflow-x: auto; font-size: 13px; margin: 8px 0; border: 1px solid var(--border); }
-        .message-row.bot .message pre code { background: none; padding: 0; }
-        .message-row.bot .message blockquote { border-left: 3px solid var(--text-muted); padding-left: 12px; color: var(--text-secondary); margin: 6px 0; font-style: italic; }
-
-        .msg-meta { display: flex; align-items: center; gap: 5px; padding: 0 4px; }
-        .msg-time { font-size: 10.5px; color: var(--text-muted); }
-        .msg-check svg { width: 13px; height: 13px; color: var(--text-muted); }
-
-        .typing-row { display: flex; gap: 9px; align-self: flex-start; margin-top: 12px; animation: msgIn .22s ease; }
-        .typing-bubble {
-            background: var(--bubble-bot-bg); border: 1px solid var(--border);
-            border-radius: 18px 18px 18px 4px;
-            padding: 14px 18px; display: flex; gap: 5px; align-items: center; box-shadow: var(--shadow-soft);
-        }
-        .typing-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-muted); animation: typeBounce 1.15s ease-in-out infinite; }
-        .typing-dot:nth-child(2) { animation-delay: .14s; }
-        .typing-dot:nth-child(3) { animation-delay: .28s; }
-        @keyframes typeBounce { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-6px);background:var(--text-secondary)} }
-
-        .welcome-state {
-            flex: 1; display: flex; flex-direction: column;
-            align-items: center; justify-content: center;
-            gap: 10px; text-align: center; padding: 40px 20px;
-        }
-        .welcome-star { width: 80px; height: 80px; margin-bottom: 8px; animation: floatStar 4s ease-in-out infinite; filter: drop-shadow(0 0 18px rgba(200,140,180,.4)); }
-        @keyframes floatStar { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
-        .welcome-title { font-family: var(--font-display); font-size: 30px; color: var(--text-primary); }
-        .welcome-sub { font-size: 14px; color: var(--text-secondary); max-width: 340px; line-height: 1.55; }
-
-        .suggestions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 18px; }
-        .suggestion-pill {
-            background: var(--card-bg); border: 1px solid var(--border); border-radius: 20px;
-            padding: 8px 16px; font-size: 13px; font-weight: 500; color: var(--text-primary);
-            cursor: pointer; transition: background .14s, transform .12s, box-shadow .14s; box-shadow: var(--shadow-soft);
-        }
-        .suggestion-pill:hover { background: var(--nav-active-bg); transform: translateY(-2px); box-shadow: var(--shadow-md); }
-
-        .input-section { padding: 12px 18% 20px; background: var(--sidebar-bg); border-top: 1px solid var(--border); flex-shrink: 0; }
-        .input-wrap { position: relative;
-            background: var(--card-bg); border: 1.5px solid var(--border); border-radius: var(--radius-lg);
-            box-shadow: var(--shadow-soft); transition: border-color .2s, box-shadow .2s; overflow: hidden;
-        }
-        .input-wrap:focus-within { border-color: var(--text-primary); box-shadow: var(--shadow-md); }
-        .input-row { display: flex; align-items: flex-end; padding: 10px 10px 10px 16px; gap: 8px; }
-        #user-input {
-            flex: 1; background: transparent; border: none; outline: none;
-            font-family: var(--font-main); font-size: 14px; color: var(--text-primary);
-            resize: none; max-height: 120px; min-height: 26px; line-height: 1.55; padding: 2px 0;
-        }
-        #user-input::placeholder { color: var(--text-muted); }
-
-        .input-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
-        .in-btn {
-            width: 32px; height: 32px; border-radius: 9px; background: transparent; border: none; cursor: pointer;
-            display: flex; align-items: center; justify-content: center; color: var(--text-muted); transition: background .12s, color .12s;
-        }
-        .in-btn:hover { background: var(--nav-active-bg); color: var(--text-primary); }
-        .in-btn svg { width: 15px; height: 15px; }
-
-        .send-btn {
-            width: 36px; height: 36px; border-radius: 10px;
-            background: var(--accent); border: none; cursor: pointer;
-            display: flex; align-items: center; justify-content: center;
-            opacity: .35; transition: opacity .18s, transform .14s cubic-bezier(.34,1.56,.64,1);
-        }
-        .send-btn.active { opacity: 1; }
-        .send-btn:active { transform: scale(0.88); }
-        .send-btn svg { width: 14px; height: 14px; }
-
-        .input-footer { padding: 0 16px 10px; font-size: 11.5px; color: var(--text-muted); display: flex; align-items: center; gap: 4px; }
-        .input-footer kbd { font-size: 10.5px; background: var(--border-light); padding: 1px 6px; border-radius: 5px; border: 1px solid var(--border); color: var(--text-secondary); }
-
-        /* ══ MOBILE BOTTOM NAV (hidden on desktop) ══ */
-        .mobile-nav { display: none; }
-
-        /* ══════════════════════════════════
-           TABLET  769px – 1024px
-        ══════════════════════════════════ */
-        @media (max-width: 1024px) and (min-width: 769px) {
-            :root { --sidebar-w: 190px; }
-            #chat-box        { padding: 24px 8% 16px; }
-            .input-section   { padding: 10px 8% 16px; }
-        }
-
-        /* ══════════════════════════════════
-           MOBILE  max 768px
-        ══════════════════════════════════ */
-        @media (max-width: 768px) {
-
-            /* Desktop sidebar hide karo */
-            .sidebar { display: none; }
-
-            /* App full height */
-            .app {
-                flex-direction: column;
-                height: 100dvh;
-            }
-
-            /* Main — leave room for bottom nav */
-            .main {
-                width: 100%;
-                flex: 1;
-                padding-bottom: 60px;
-            }
-
-            /* Toolbar */
-            .toolbar { height: 52px; padding: 0 14px; }
-            .bot-name { font-size: 13px; }
-            .bot-status { font-size: 11px; }
-            .tb-divider { display: none; }
-
-            /* Messages */
-            #chat-box { padding: 14px 12px 10px; }
-            .message-row { max-width: 90%; }
-            .message { font-size: 13.5px; padding: 10px 13px; }
-
-            /* Welcome */
-            .welcome-state { padding: 24px 14px; gap: 7px; }
-            .welcome-star  { width: 56px; height: 56px; }
-            .welcome-title { font-size: 22px; }
-            .welcome-sub   { font-size: 12.5px; }
-            .suggestions   { gap: 7px; margin-top: 12px; }
-            .suggestion-pill { font-size: 12px; padding: 7px 12px; }
-
-            /* Input */
-            .input-section { padding: 8px 10px 10px; }
-            .input-footer  { display: none; }
-
-            /* ── Mobile bottom nav ── */
-            .mobile-nav {
-                display: flex;
-                position: fixed;
-                bottom: 0; left: 0; right: 0;
-                height: 60px;
-                padding-bottom: env(safe-area-inset-bottom, 0px);
-                background: var(--sidebar-bg);
-                border-top: 1px solid var(--border);
-                z-index: 999;
-                align-items: stretch;
-                justify-content: space-around;
-            }
-            .mobile-nav-btn {
-                display: flex; flex-direction: column;
-                align-items: center; justify-content: center;
-                gap: 3px; flex: 1;
-                background: none; border: none; cursor: pointer;
-                color: var(--text-muted);
-                font-family: var(--font-main);
-                font-size: 10px; font-weight: 500;
-                transition: color .15s;
-                -webkit-tap-highlight-color: transparent;
-            }
-            .mobile-nav-btn.active { color: var(--accent); }
-            .mobile-nav-btn svg { width: 21px; height: 21px; }
-        }
-
-        /* Very small phones */
-        @media (max-width: 360px) {
-            .message { font-size: 13px; padding: 9px 11px; }
-            .welcome-title { font-size: 20px; }
-        }
-    
-        /* ── Added: attach, emoji, profile, misc ── */
-        .attach-preview { display:none; gap:8px; flex-wrap:wrap; padding:8px 8px 0; }
-        .attach-preview.show { display:flex; }
-        .attach-thumb { position:relative; width:56px; height:56px; border-radius:10px; overflow:hidden; border:1px solid var(--border); }
-        .attach-thumb img { width:100%; height:100%; object-fit:cover; }
-        .attach-thumb button { position:absolute; top:2px; right:2px; width:18px; height:18px; border:none; border-radius:50%; background:rgba(0,0,0,.6); color:#fff; font-size:11px; cursor:pointer; line-height:18px; padding:0; }
-        .emoji-picker { display:none; position:fixed; z-index:2500; width:300px; max-height:240px; overflow-y:auto; background:var(--card-bg); border:1px solid var(--border); border-radius:var(--radius-md); box-shadow:var(--shadow-md); padding:8px; grid-template-columns:repeat(8,1fr); gap:2px; }
-        .emoji-picker.open { display:grid; }
-        .emoji-picker span { font-size:20px; text-align:center; cursor:pointer; border-radius:8px; padding:4px 0; }
-        .emoji-picker span:hover { background:var(--nav-active-bg); }
-        .msg-images { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px; }
-        .in-btn.on { background: var(--accent); color: #fff; }
-        .msg-images { align-items:flex-end; }
-        .img-dl { font-size:12px; color:var(--accent); text-decoration:none; }
-        .message-row.bot .msg-images img { max-width:320px; max-height:320px; }
-        .msg-images img { max-width:180px; max-height:180px; border-radius:10px; cursor:zoom-in; }
-        .user-avatar, .profile-avatar { background-size:cover; background-position:center; }
-        .profile-top { display:flex; align-items:center; gap:14px; margin-bottom:16px; }
-        .profile-avatar { width:64px; height:64px; border-radius:50%; background-color:var(--accent); color:#fff; display:flex; align-items:center; justify-content:center; font-size:24px; font-weight:600; cursor:pointer; }
-        .ax-field { display:flex; flex-direction:column; gap:5px; font-size:12px; color:var(--text-secondary); margin-bottom:12px; }
-        .ax-field input, .ax-field textarea, .ax-select { font-family:var(--font-main); font-size:13.5px; padding:9px 11px; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--bg-main); color:var(--text-primary); outline:none; resize:vertical; }
-        .ax-field input:focus, .ax-field textarea:focus { border-color:var(--accent); }
-        .ax-btn { font-family:var(--font-main); font-size:13px; padding:8px 14px; border-radius:var(--radius-sm); border:1px solid var(--border); background:var(--card-bg); color:var(--text-primary); cursor:pointer; }
-        .ax-btn:hover { background:var(--nav-active-bg); }
-        .ax-primary { width:100%; background:var(--accent); color:#fff; border:none; padding:11px; }
-        .ax-primary:hover { background:var(--accent); opacity:.9; }
-        .ax-danger { color:#c0392b; }
-        .profile-meta { font-size:12.5px; color:var(--text-secondary); margin:4px 0 14px; }
-        .plan-list { list-style:none; display:flex; flex-direction:column; gap:10px; margin:6px 0 18px; font-size:14px; color:var(--text-primary); }
-        .settings-modal { max-height:90vh; overflow-y:auto; }
-        .ax-toast { position:fixed; bottom:80px; left:50%; transform:translateX(-50%) translateY(20px); background:var(--badge-bg); color:var(--badge-text); padding:10px 18px; border-radius:20px; font-size:13px; opacity:0; pointer-events:none; transition:.25s; z-index:2000; }
-        .ax-toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
-        .img-viewer { position:fixed; inset:0; background:rgba(0,0,0,.8); display:flex; align-items:center; justify-content:center; z-index:3000; cursor:zoom-out; }
-        .img-viewer img { max-width:92vw; max-height:92vh; border-radius:12px; }
-        body.font-small .message { font-size:12.5px; }
-        body.font-large .message { font-size:16px; }
-        body.no-sugg .suggestions { display:none; }
-        @media (max-width: 768px) {
-            .sidebar.mobile-open { display:flex; position:fixed; top:0; left:0; bottom:60px; width:260px; z-index:998; box-shadow:var(--shadow-md); }
-            .emoji-picker { width:min(300px, 90vw); }
-        }
-    </style>
-</head>
-<body>
-
-<div class="app">
-
-    <!-- ══ SIDEBAR (desktop) ══ -->
-    <aside class="sidebar">
-        <div class="logo">
-            <div class="logo-icon">
-                <svg viewBox="0 0 15 15" fill="none">
-                    <circle cx="7.5" cy="7.5" r="6" stroke="#fff" stroke-width="1.3"/>
-                    <path d="M7.5 3.8L8.5 6.6L11.2 7.5L8.5 8.4L7.5 11.2L6.5 8.4L3.8 7.5L6.5 6.6Z" fill="#fff"/>
+        <!-- Reused by newChat() -->
+        <template id="welcome-template">
+            <div class="welcome-state" id="welcome-state">
+                <svg class="welcome-star" viewBox="0 0 80 80" fill="none">
+                    <defs>
+                        <radialGradient id="sg1" cx="50%" cy="30%" r="70%">
+                            <stop offset="0%" stop-color="#e8b8d8" />
+                            <stop offset="45%" stop-color="#c890c8" />
+                            <stop offset="100%" stop-color="#9060a8" />
+                        </radialGradient>
+                        <radialGradient id="sg2" cx="70%" cy="60%" r="60%">
+                            <stop offset="0%" stop-color="#f0c8e8" />
+                            <stop offset="100%" stop-color="#b878c0" />
+                        </radialGradient>
+                    </defs>
+                    <path
+                        d="M40 4C40 4 43 27 40 40C40 40 63 37 76 40C76 40 53 43 40 40C40 40 43 63 40 76C40 76 37 53 40 40C40 40 17 43 4 40C4 40 27 37 40 40C40 40 37 17 40 4Z"
+                        fill="url(#sg1)"
+                    />
+                    <path
+                        d="M40 19C40 19 42 33 40 40C40 40 54 38 61 40C61 40 47 42 40 40C40 40 42 54 40 61C40 61 38 47 40 40C40 40 26 42 19 40C19 40 33 38 40 40C40 40 38 26 40 19Z"
+                        fill="url(#sg2)"
+                        opacity=".7"
+                    />
+                    <circle cx="40" cy="40" r="2.5" fill="white" opacity=".5" />
                 </svg>
+                <div class="welcome-title">How can I help you?</div>
+                <div class="welcome-sub">Ask me anything — ideas, writing, questions, code, and more.</div>
+                <div class="suggestions">
+                    <div class="suggestion-pill" onclick="fillSuggestion('Say hello!')">👋 Say hello</div>
+                    <div class="suggestion-pill" onclick="fillSuggestion('Give me some ideas')">
+                        💡 Give me ideas
+                    </div>
+                    <div class="suggestion-pill" onclick="fillSuggestion('Help me write something')">
+                        ✍️ Help me write
+                    </div>
+                    <div class="suggestion-pill" onclick="fillSuggestion('Answer a question for me')">
+                        🔍 Ask a question
+                    </div>
+                    <div class="suggestion-pill" onclick="fillSuggestion('Summarize something for me')">
+                        📋 Summarize
+                    </div>
+                    <div class="suggestion-pill" onclick="fillSuggestion('Help me debug my code')">
+                        🐛 Debug code
+                    </div>
+                </div>
             </div>
-            <div>
-                <div class="logo-name">Axon</div>
-                <div class="logo-sub">AI Assistant</div>
-            </div>
-        </div>
+        </template>
 
-        <button class="new-chat-btn" onclick="newChat()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-            New Conversation
-        </button>
-
-        <div class="nav-section">
-            <div class="nav-item active" onclick="goHome()">
-                <span class="ni"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v2H2V3ZM2 6h12v7a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6Z" stroke="currentColor" stroke-width="1.3"/></svg></span>
-                Home
-            </div>
-            <div class="nav-item" onclick="openProfile()">
-                <span class="ni"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="6" r="3" stroke="currentColor" stroke-width="1.3"/><path d="M3 14c0-2.8 2.2-5 5-5s5 2.2 5 5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></span>
-                Profile
-            </div>
-            <div class="nav-item" onclick="openSettings()">
-                <span class="ni"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="2" stroke="currentColor" stroke-width="1.3"/><path d="M8 2v1.5M8 12.5V14M2 8h1.5M12.5 8H14" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></span>
-                Settings
-            </div>
-        </div>
-
-        <div class="sidebar-section-label">Recent</div>
-        <div class="chat-list" id="chat-list">
+        <template id="chat-item-template">
             <div class="chat-item active" onclick="selectChat(this)">
                 <div class="chat-item-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                    >
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                    </svg>
                 </div>
                 <div class="chat-item-info">
                     <div class="chat-item-title">New conversation</div>
                     <div class="chat-item-preview">Start chatting…</div>
                 </div>
             </div>
-        </div>
+        </template>
 
-        <div class="sidebar-footer">
-            <div class="user-card" onclick="openProfile()" style="cursor:pointer">
-                <div class="user-avatar" id="sideAvatar">U</div>
-                <div>
-                    <div class="user-name" id="sideName">User</div>
-                    <div class="user-plan">Free Plan</div>
-                </div>
-            </div>
-            <button class="upgrade-btn" onclick="openModal('upgradeModal')">
-                <svg viewBox="0 0 13 13" fill="none"><path d="M6.5 2L8 6h4L9 8.5l1 4-3.5-2.5L3 12.5l1-4L1 6h4L6.5 2Z" fill="#fff"/></svg>
-                Upgrade Now
-            </button>
-        </div>
-    </aside>
-
-    <!-- ══ MAIN CHAT ══ -->
-    <main class="main">
-
-        <div class="toolbar">
-            <div class="toolbar-left">
-                <div class="bot-avatar-wrap">
-                    <div class="bot-pulse"></div>
-                    <svg viewBox="0 0 15 15" fill="none">
-                        <circle cx="7.5" cy="7.5" r="6" stroke="#fff" stroke-width="1.3"/>
-                        <path d="M7.5 3.8L8.5 6.6L11.2 7.5L8.5 8.4L7.5 11.2L6.5 8.4L3.8 7.5L6.5 6.6Z" fill="#fff"/>
-                    </svg>
-                </div>
-                <div>
-                    <div class="bot-name">Axon</div>
-                    <div class="bot-status"><span class="status-dot"></span> Online</div>
-                </div>
-            </div>
-        </div>
-
-        <div id="chat-box">
-            <div class="welcome-state" id="welcome-state">
-                <svg class="welcome-star" viewBox="0 0 80 80" fill="none">
-                    <defs>
-                        <radialGradient id="sg1" cx="50%" cy="30%" r="70%">
-                            <stop offset="0%" stop-color="#e8b8d8"/>
-                            <stop offset="45%" stop-color="#c890c8"/>
-                            <stop offset="100%" stop-color="#9060a8"/>
-                        </radialGradient>
-                        <radialGradient id="sg2" cx="70%" cy="60%" r="60%">
-                            <stop offset="0%" stop-color="#f0c8e8"/>
-                            <stop offset="100%" stop-color="#b878c0"/>
-                        </radialGradient>
-                    </defs>
-                    <path d="M40 4C40 4 43 27 40 40C40 40 63 37 76 40C76 40 53 43 40 40C40 40 43 63 40 76C40 76 37 53 40 40C40 40 17 43 4 40C4 40 27 37 40 40C40 40 37 17 40 4Z" fill="url(#sg1)"/>
-                    <path d="M40 19C40 19 42 33 40 40C40 40 54 38 61 40C61 40 47 42 40 40C40 40 42 54 40 61C40 61 38 47 40 40C40 40 26 42 19 40C19 40 33 38 40 40C40 40 38 26 40 19Z" fill="url(#sg2)" opacity=".7"/>
-                    <circle cx="40" cy="40" r="2.5" fill="white" opacity=".5"/>
-                </svg>
-                <div class="welcome-title">How can I help you?</div>
-                <div class="welcome-sub">Ask me anything — ideas, writing, questions, code, and more.</div>
-                <div class="suggestions">
-                    <div class="suggestion-pill" onclick="fillSuggestion('Say hello!')">👋 Say hello</div>
-                    <div class="suggestion-pill" onclick="fillSuggestion('Give me some ideas')">💡 Give me ideas</div>
-                    <div class="suggestion-pill" onclick="fillSuggestion('Help me write something')">✍️ Help me write</div>
-                    <div class="suggestion-pill" onclick="fillSuggestion('Answer a question for me')">🔍 Ask a question</div>
-                    <div class="suggestion-pill" onclick="fillSuggestion('Summarize something for me')">📋 Summarize</div>
-                    <div class="suggestion-pill" onclick="fillSuggestion('Help me debug my code')">🐛 Debug code</div>
-                </div>
-            </div>
-        </div>
-
-        <div class="input-section">
-            <div class="input-wrap">
-                <div class="attach-preview" id="attachPreview"></div>
-                <input type="file" id="imgInput" accept="image/*" multiple hidden onchange="handleImages(this.files)">
-                <div class="input-row">
-                    <textarea id="user-input" placeholder="Message Axon…" rows="1"></textarea>
-                    <div class="input-actions">
-                        <button class="in-btn" title="Attach image" onclick="document.getElementById('imgInput').click()">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
-                        </button>
-                        <button class="in-btn" title="Emoji" id="emojiBtn" onclick="toggleEmoji(event)">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M8 13s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
-                        </button>
-                        <button class="send-btn" id="send-btn" onclick="sendMessage()">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                                <line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/>
-                            </svg>
-                        </button>
-                    </div>
-                </div>
-                <div class="input-footer">
-                    Press <kbd>Enter</kbd> to send &nbsp;·&nbsp; <kbd>Shift</kbd> + <kbd>Enter</kbd> for new line
-                </div>
-            </div>
-        </div>
-
-    </main>
-
-    <!-- ══ MOBILE BOTTOM NAV ══ -->
-    <nav class="mobile-nav">
-        <button class="mobile-nav-btn active" onclick="newChat()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-            New
-        </button>
-        <button class="mobile-nav-btn" onclick="toggleSidebar()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-            Chats
-        </button>
-        <button class="mobile-nav-btn" onclick="openProfile()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
-            Profile
-        </button>
-        <button class="mobile-nav-btn" onclick="openSettings()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-            Settings
-        </button>
-    </nav>
-
-    <!-- Settings Modal -->
-    <div class="settings-modal-overlay" id="settingsModal" onclick="closeSettingsOnOverlay(event)">
-        <div class="settings-modal" onclick="event.stopPropagation()">
-            <div class="settings-modal-header">
-                <div class="settings-modal-title">Settings</div>
-                <button class="settings-close-btn" onclick="closeSettings()">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-                </button>
-            </div>
-            <div class="settings-section">
-                <div class="settings-section-title">Appearance</div>
-                <div class="setting-item">
-                    <div class="setting-label">Dark Mode</div>
-                    <label class="toggle-switch">
-                        <input type="checkbox" id="darkModeToggle" onchange="toggleDarkMode()">
-                        <span class="toggle-slider"></span>
-                    </label>
-                </div>
-                <div class="setting-item">
-                    <div class="setting-label">Font Size</div>
-                    <select class="ax-select" id="fontSizeSel" onchange="setFontSize(this.value)">
-                        <option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option>
-                    </select>
-                </div>
-            </div>
-            <div class="settings-section">
-                <div class="settings-section-title">Chat</div>
-                <div class="setting-item">
-                    <div class="setting-label">Press Enter to send</div>
-                    <label class="toggle-switch">
-                        <input type="checkbox" id="enterSendToggle" onchange="saveSetting('enterSend', this.checked)">
-                        <span class="toggle-slider"></span>
-                    </label>
-                </div>
-                <div class="setting-item">
-                    <div class="setting-label">Show suggestions</div>
-                    <label class="toggle-switch">
-                        <input type="checkbox" id="suggToggle" onchange="saveSetting('suggestions', this.checked); applySettings()">
-                        <span class="toggle-slider"></span>
-                    </label>
-                </div>
-                <div class="setting-item">
-                    <div class="setting-label">Clear current conversation</div>
-                    <button class="ax-btn ax-danger" onclick="newChat(); closeSettings()">Clear</button>
-                </div>
-            </div>
-            <div class="settings-section">
-                <div class="settings-section-title">Data</div>
-                <div class="setting-item">
-                    <div class="setting-label">Reset all settings &amp; profile</div>
-                    <button class="ax-btn ax-danger" onclick="resetAll()">Reset</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Profile Modal -->
-    <div class="settings-modal-overlay" id="profileModal" onclick="if(event.target===this)closeModal('profileModal')">
-        <div class="settings-modal">
-            <div class="settings-modal-header">
-                <div class="settings-modal-title">Profile</div>
-                <button class="settings-close-btn" onclick="closeModal('profileModal')">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-                </button>
-            </div>
-            <div class="profile-top">
-                <div class="profile-avatar" id="profAvatar" onclick="document.getElementById('avatarInput').click()" title="Change photo">U</div>
-                <input type="file" id="avatarInput" accept="image/*" hidden onchange="setAvatar(this.files[0])">
-                <button class="ax-btn" onclick="document.getElementById('avatarInput').click()">Change photo</button>
-            </div>
-            <label class="ax-field">Full name<input id="pfName" placeholder="Your name"></label>
-            <label class="ax-field">Username<input id="pfUser" placeholder="@username"></label>
-            <label class="ax-field">Email<input id="pfEmail" type="email" placeholder="you@example.com"></label>
-            <label class="ax-field">Bio<textarea id="pfBio" rows="3" placeholder="Tell Axon a little about yourself"></textarea></label>
-            <label class="ax-field">Skill level
-                <select class="ax-select" id="pfLevel"><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select>
-            </label>
-            <div class="profile-meta">Plan: <b>Free</b> · Messages sent: <b id="pfCount">0</b></div>
-            <button class="ax-btn ax-primary" onclick="saveProfile()">Save profile</button>
-        </div>
-    </div>
-
-    <!-- Upgrade Modal -->
-    <div class="settings-modal-overlay" id="upgradeModal" onclick="if(event.target===this)closeModal('upgradeModal')">
-        <div class="settings-modal">
-            <div class="settings-modal-header">
-                <div class="settings-modal-title">Upgrade to Pro</div>
-                <button class="settings-close-btn" onclick="closeModal('upgradeModal')">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-                </button>
-            </div>
-            <ul class="plan-list">
-                <li>⚡ Faster responses</li><li>🖼️ Image understanding</li><li>💾 Saved chat history</li><li>🎯 Priority support</li>
-            </ul>
-            <button class="ax-btn ax-primary" onclick="toast('Pro plan is coming soon!'); closeModal('upgradeModal')">Notify me</button>
-        </div>
-    </div>
-
-    <div class="ax-toast" id="axToast"></div>
-    <div class="emoji-picker" id="emojiPicker" onclick="event.stopPropagation()"></div>
-
-</div>
-
-<script>
-    const API = "/api";
-    let history = [];   // sent with each request (server keeps no state)
-
-    // Settings and Dark Mode functions
-    function openSettings() {
-        document.getElementById('settingsModal').classList.add('open');
-    }
-
-    function closeSettings() {
-        document.getElementById('settingsModal').classList.remove('open');
-    }
-
-    function closeSettingsOnOverlay(event) {
-        if (event.target.id === 'settingsModal') {
-            closeSettings();
-        }
-    }
-
-    function toggleDarkMode() {
-        const isDark = document.getElementById('darkModeToggle').checked;
-        document.body.classList.toggle('dark-mode', isDark);
-        localStorage.setItem('darkMode', isDark);
-    }
-
-    // Load saved dark mode preference on page load
-    document.addEventListener('DOMContentLoaded', () => {
-        const savedDarkMode = localStorage.getItem('darkMode') === 'true';
-        document.getElementById('darkModeToggle').checked = savedDarkMode;
-        document.body.classList.toggle('dark-mode', savedDarkMode);
-    });
-
-    const chatBox  = document.getElementById("chat-box");
-    const inputEl  = document.getElementById("user-input");
-    const sendBtn  = document.getElementById("send-btn");
-    const chatList = document.getElementById("chat-list");
-
-    marked.setOptions({ breaks: true, gfm: true });
-    let firstMessage = true;
-    // Markdown to HTML, with any scripts removed
-    const render = text => DOMPurify.sanitize(marked.parse(text));
-
-    function getTime() {
-        return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    }
-    function esc(str) {
-        return str.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-    }
-
-    const botAvatarSVG = `<svg viewBox="0 0 15 15" fill="none">
-        <circle cx="7.5" cy="7.5" r="6" stroke="#fff" stroke-width="1.3"/>
-        <path d="M7.5 3.8L8.5 6.6L11.2 7.5L8.5 8.4L7.5 11.2L6.5 8.4L3.8 7.5L6.5 6.6Z" fill="#fff"/>
-    </svg>`;
-
-    function addMessage(text, sender, images = []) {
-        if (firstMessage) {
-            const w = document.getElementById("welcome-state");
-            if (w) w.remove();
-            firstMessage = false;
-        }
-
-        const row = document.createElement("div");
-        row.classList.add("message-row", sender);
-
-        const avatarHtml = sender === "bot" ? `<div class="row-avatar">${botAvatarSVG}</div>` : '';
-        const checkHtml  = sender === "user"
-            ? `<span class="msg-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></span>` : '';
-        const imgsHtml   = images.length ? `<div class="msg-images">${images.map(i => `<img src="${i.url}" alt="" onclick="viewImage(this.src)" onload="chatBox.scrollTop = chatBox.scrollHeight">${i.download ? `<a class="img-dl" href="${i.url}" target="_blank" download>Download ⤓</a>` : ''}`).join('')}</div>` : '';
-        const content    = imgsHtml + (sender === 'bot' ? render(text) : esc(text));
-
-        row.innerHTML = `
-            ${avatarHtml}
-            <div class="msg-col">
-                <div class="message">${content}</div>
-                <div class="msg-meta">
-                    <span class="msg-time">${getTime()}</span>
-                    ${checkHtml}
-                </div>
-            </div>`;
-
-        chatBox.appendChild(row);
-        chatBox.scrollTop = chatBox.scrollHeight;
-        const msgEl = row.querySelector('.message');
-
-        const preview = chatList.querySelector(".chat-item.active .chat-item-preview");
-        if (!text && images.length) text = "📷 Image";
-        if (preview) preview.textContent = text.slice(0, 36) + (text.length > 36 ? "…" : "");
-        return msgEl;
-    }
-
-    function showTyping() {
-        const row = document.createElement("div");
-        row.classList.add("typing-row");
-        row.id = "typing-indicator";
-        row.innerHTML = `
-            <div class="row-avatar">${botAvatarSVG}</div>
-            <div class="typing-bubble">
-                <div class="typing-dot"></div>
-                <div class="typing-dot"></div>
-                <div class="typing-dot"></div>
-            </div>`;
-        chatBox.appendChild(row);
-        chatBox.scrollTop = chatBox.scrollHeight;
-    }
-
-    function hideTyping() {
-        const t = document.getElementById("typing-indicator");
-        if (t) t.remove();
-    }
-
-    async function sendMessage() {
-        let message = inputEl.value.trim();
-        const imgs = pendingImages.slice();
-        if (!message && !imgs.length) return;
-
-        addMessage(message, "user", imgs);
-        bumpCount();
-        clearAttachments();
-        closeEmoji();
-        inputEl.value = "";
-        inputEl.style.height = "auto";
-        sendBtn.classList.remove("active");
-        showTyping();
-
-        const images = [];
-        for (const im of imgs) images.push(im.data || await shrinkImage(await fetch(im.url).then(r => r.blob())));
-
-        try {
-            const res = await fetch(API + "/chat", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ message, images, history })
-            });
-            const userTurn = (message || "") + (images.length ? ` [sent ${images.length} image(s)]` : "");
-
-            if ((res.headers.get("content-type") || "").includes("application/json")) {
-                const data = await res.json();
-                hideTyping();
-                const reply = data.reply || ("⚠️ " + (data.error || "No reply"));
-                addMessage(reply, "bot", data.image ? [{ url: data.image, download: true }] : []);
-                if (res.ok) history.push({ role: "user", content: userTurn }, { role: "assistant", content: data.image ? "[generated an image]" : reply });
-                return;
-            }
-
-            // Streamed text reply: show words as they arrive
-            const reader = res.body.getReader(), dec = new TextDecoder();
-            let full = "", el = null;
-            while (true) {
-                const { done, value } = await reader.read();
-                if (done) break;
-                full += dec.decode(value, { stream: true });
-                if (!el) { hideTyping(); el = addMessage(full, "bot"); }
-                else { el.innerHTML = render(full); chatBox.scrollTop = chatBox.scrollHeight; }
-            }
-            if (!el) { hideTyping(); addMessage(full || "No reply", "bot"); }
-            history.push({ role: "user", content: userTurn }, { role: "assistant", content: full });
-        } catch (e) {
-            hideTyping();
-            addMessage("Could not connect to server. Please try again.", "bot");
-        }
-    }
-
-    function fillSuggestion(text) {
-        inputEl.value = text;
-        inputEl.focus();
-        sendBtn.classList.add("active");
-    }
-
-    function newChat() {
-        history = [];
-        chatBox.innerHTML = '';
-        firstMessage = true;
-
-        const ws = document.createElement("div");
-        ws.id = "welcome-state";
-        ws.className = "welcome-state";
-        ws.innerHTML = `
-            <svg class="welcome-star" viewBox="0 0 80 80" fill="none">
-                <defs>
-                    <radialGradient id="sg1b" cx="50%" cy="30%" r="70%">
-                        <stop offset="0%" stop-color="#e8b8d8"/>
-                        <stop offset="100%" stop-color="#9060a8"/>
-                    </radialGradient>
-                </defs>
-                <path d="M40 4C40 4 43 27 40 40C40 40 63 37 76 40C76 40 53 43 40 40C40 40 43 63 40 76C40 76 37 53 40 40C40 40 17 43 4 40C4 40 27 37 40 40C40 40 37 17 40 4Z" fill="url(#sg1b)"/>
-                <circle cx="40" cy="40" r="2.5" fill="white" opacity=".5"/>
-            </svg>
-            <div class="welcome-title">How can I help you?</div>
-            <div class="welcome-sub">Ask me anything — ideas, writing, questions, code, and more.</div>
-            <div class="suggestions">
-                <div class="suggestion-pill" onclick="fillSuggestion('Say hello!')">👋 Say hello</div>
-                <div class="suggestion-pill" onclick="fillSuggestion('Give me some ideas')">💡 Give me ideas</div>
-                <div class="suggestion-pill" onclick="fillSuggestion('Help me write something')">✍️ Help me write</div>
-                <div class="suggestion-pill" onclick="fillSuggestion('Answer a question for me')">🔍 Ask a question</div>
-                <div class="suggestion-pill" onclick="fillSuggestion('Summarize something for me')">📋 Summarize</div>
-                <div class="suggestion-pill" onclick="fillSuggestion('Help me debug my code')">🐛 Debug code</div>
-            </div>`;
-        chatBox.appendChild(ws);
-
-        document.querySelectorAll(".chat-item").forEach(i => i.classList.remove("active"));
-        const item = document.createElement("div");
-        item.className = "chat-item active";
-        item.onclick = function() { selectChat(this); };
-        item.innerHTML = `
-            <div class="chat-item-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-            </div>
-            <div class="chat-item-info">
-                <div class="chat-item-title">New conversation</div>
-                <div class="chat-item-preview">Start chatting…</div>
-            </div>`;
-        chatList.prepend(item);
-    }
-
-    function selectChat(el) {
-        document.querySelectorAll(".chat-item").forEach(i => i.classList.remove("active"));
-        el.classList.add("active");
-    }
-
-    inputEl.addEventListener("input", () => {
-        inputEl.style.height = "auto";
-        inputEl.style.height = Math.min(inputEl.scrollHeight, 120) + "px";
-        sendBtn.classList.toggle("active", inputEl.value.trim().length > 0 || pendingImages.length > 0);
-    });
-
-    inputEl.addEventListener("keydown", e => {
-        if (e.key === "Enter" && !e.shiftKey && getSetting('enterSend', true)) { e.preventDefault(); sendMessage(); }
-    });
-
-    // ── Generic modals & toast ──
-    function openModal(id) { document.getElementById(id).classList.add('open'); }
-    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-    function toast(msg) {
-        const t = document.getElementById('axToast');
-        t.textContent = msg; t.classList.add('show');
-        clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2200);
-    }
-    function goHome() {
-        document.querySelector('.sidebar').classList.remove('mobile-open');
-        inputEl.focus();
-    }
-    function toggleSidebar() { document.querySelector('.sidebar').classList.toggle('mobile-open'); }
-
-    // ── Settings ──
-    function getSetting(k, def) { const v = localStorage.getItem('ax_' + k); return v === null ? def : JSON.parse(v); }
-    function saveSetting(k, v) { localStorage.setItem('ax_' + k, JSON.stringify(v)); }
-    function setFontSize(v) { saveSetting('fontSize', v); applySettings(); }
-    function applySettings() {
-        document.body.classList.remove('font-small', 'font-large');
-        const fs = getSetting('fontSize', 'medium');
-        if (fs !== 'medium') document.body.classList.add('font-' + fs);
-        document.body.classList.toggle('no-sugg', !getSetting('suggestions', true));
-        document.getElementById('fontSizeSel').value = fs;
-        document.getElementById('enterSendToggle').checked = getSetting('enterSend', true);
-        document.getElementById('suggToggle').checked = getSetting('suggestions', true);
-    }
-    function resetAll() {
-        Object.keys(localStorage).filter(k => k.startsWith('ax_') || k === 'darkMode').forEach(k => localStorage.removeItem(k));
-        document.getElementById('darkModeToggle').checked = false;
-        document.body.classList.remove('dark-mode');
-        applySettings(); loadProfile(); toast('Everything reset');
-    }
-
-    // ── Profile ──
-    function getProfile() { return getSetting('profile', { name: '', user: '', email: '', bio: '', level: 'Beginner', avatar: '', count: 0 }); }
-    function paintAvatar(el, p) {
-        if (p.avatar) { el.style.backgroundImage = `url(${p.avatar})`; el.textContent = ''; }
-        else { el.style.backgroundImage = ''; el.textContent = (p.name || 'U').trim().charAt(0).toUpperCase(); }
-    }
-    function loadProfile() {
-        const p = getProfile();
-        document.getElementById('sideName').textContent = p.name || 'User';
-        paintAvatar(document.getElementById('sideAvatar'), p);
-        paintAvatar(document.getElementById('profAvatar'), p);
-        pfName.value = p.name; pfUser.value = p.user; pfEmail.value = p.email; pfBio.value = p.bio; pfLevel.value = p.level;
-        pfCount.textContent = p.count || 0;
-    }
-    function openProfile() { loadProfile(); openModal('profileModal'); }
-    function saveProfile() {
-        const p = getProfile();
-        Object.assign(p, { name: pfName.value.trim(), user: pfUser.value.trim(), email: pfEmail.value.trim(), bio: pfBio.value.trim(), level: pfLevel.value });
-        saveSetting('profile', p); loadProfile(); closeModal('profileModal'); toast('Profile saved');
-    }
-    function setAvatar(file) {
-        if (!file) return;
-        const img = new Image(), r = new FileReader();
-        r.onload = e => { img.src = e.target.result; };
-        img.onload = () => {   // shrink so it fits in localStorage
-            const c = document.createElement('canvas'), sz = 160; c.width = c.height = sz;
-            const m = Math.min(img.width, img.height);
-            c.getContext('2d').drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, sz, sz);
-            const p = getProfile(); p.avatar = c.toDataURL('image/jpeg', 0.85); saveSetting('profile', p); loadProfile();
-        };
-        r.readAsDataURL(file);
-    }
-    function bumpCount() { const p = getProfile(); p.count = (p.count || 0) + 1; saveSetting('profile', p); }
-
-    // ── Image attachments ──
-    let pendingImages = [];
-    function handleImages(files) {
-        [...files].forEach(f => {
-            if (!f.type.startsWith('image/')) return;
-            const item = { name: f.name, url: URL.createObjectURL(f), data: null };
-            pendingImages.push(item);
-            shrinkImage(f).then(d => { item.data = d; });
-        });
-        document.getElementById('imgInput').value = '';
-        renderAttachments();
-        sendBtn.classList.add('active');
-    }
-    function renderAttachments() {
-        const box = document.getElementById('attachPreview');
-        box.innerHTML = pendingImages.map((im, i) =>
-            `<div class="attach-thumb"><img src="${im.url}" alt=""><button onclick="removeAttachment(${i})">✕</button></div>`).join('');
-        box.classList.toggle('show', pendingImages.length > 0);
-    }
-    function removeAttachment(i) {
-        pendingImages.splice(i, 1); renderAttachments();
-        sendBtn.classList.toggle('active', pendingImages.length > 0 || inputEl.value.trim().length > 0);
-    }
-    // Resize to max 1024px JPEG so uploads stay small
-    function shrinkImage(file) {
-        return new Promise(res => {
-            const img = new Image();
-            img.onload = () => {
-                const max = 1024, k = Math.min(1, max / Math.max(img.width, img.height));
-                const c = document.createElement('canvas');
-                c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
-                c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-                res(c.toDataURL('image/jpeg', 0.85));
-            };
-            img.src = URL.createObjectURL(file);
-        });
-    }
-    function clearAttachments() { pendingImages = []; renderAttachments(); }
-    function viewImage(src) {
-        const v = document.createElement('div'); v.className = 'img-viewer';
-        v.innerHTML = `<img src="${src}" alt="">`; v.onclick = () => v.remove();
-        document.body.appendChild(v);
-    }
-
-    // ── Emoji picker ──
-    const EMOJIS = "😀 😃 😄 😁 😆 😅 😂 🤣 😊 😇 🙂 😉 😍 🥰 😘 😋 😛 😜 🤪 😎 🤓 🧐 🤔 🤨 😐 😶 🙄 😏 😴 😌 😔 😢 😭 😤 😠 😡 🤯 😳 🥺 😱 😨 🤗 🤭 🤫 😬 🥳 🤩 😇 👍 👎 👌 ✌️ 🤞 👏 🙌 🙏 💪 👋 🤝 ✍️ 👀 🧠 ❤️ 🧡 💛 💚 💙 💜 🖤 💔 💯 🔥 ✨ ⭐ 🌟 ⚡ 💡 🎉 🎊 🎯 🚀 💻 🖥️ ⌨️ 🐍 🐛 🔧 ⚙️ 📌 📎 📝 📚 📖 ✅ ❌ ⚠️ ❓ ❗ 💬 💭 ☕ 🍕 🎵 🌈 ☀️ 🌙".split(' ');
-    function toggleEmoji(e) {
-        e.stopPropagation();
-        const p = document.getElementById('emojiPicker');
-        if (!p.children.length) p.innerHTML = EMOJIS.map(x => `<span>${x}</span>`).join('');
-        p.classList.toggle('open');
-        if (p.classList.contains('open')) {
-            const r = document.getElementById('emojiBtn').getBoundingClientRect();
-            p.style.bottom = (window.innerHeight - r.top + 8) + 'px';
-            p.style.right = Math.max(8, window.innerWidth - r.right) + 'px';
-        }
-    }
-    function closeEmoji() { document.getElementById('emojiPicker').classList.remove('open'); }
-    document.getElementById('emojiPicker').addEventListener('click', e => {
-        if (e.target.tagName !== 'SPAN') return;
-        const s = inputEl.selectionStart ?? inputEl.value.length, en = inputEl.selectionEnd ?? s;
-        inputEl.value = inputEl.value.slice(0, s) + e.target.textContent + inputEl.value.slice(en);
-        const pos = s + e.target.textContent.length;
-        inputEl.focus(); inputEl.setSelectionRange(pos, pos);
-        inputEl.dispatchEvent(new Event('input'));
-    });
-    document.addEventListener('click', closeEmoji);
-    document.addEventListener('keydown', e => {
-        if (e.key === 'Escape') { closeEmoji(); document.querySelectorAll('.settings-modal-overlay.open').forEach(m => m.classList.remove('open')); }
-    });
-
-    applySettings();
-    loadProfile();
-</script>
-</body>
+        <script src="script.js"></script>
+    </body>
 </html>
